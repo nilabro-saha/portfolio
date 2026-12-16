@@ -99,22 +99,70 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     });
     const recordedSlides = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('test-page-slides') ?? '[]'));
     const expected = reducedMotion === 'reduce' ? [] : [
-      { name: 'page-slide-out', offset: '-28vw', header: 'none', body: 'none', footer: 'page-slide-out' },
       { name: 'page-slide-in', offset: '28vw', header: 'none', body: 'none', footer: 'page-slide-in' },
-      { name: 'page-slide-out', offset: '28vw', header: 'none', body: 'none', footer: 'page-slide-out' },
       { name: 'page-slide-in', offset: '-28vw', header: 'none', body: 'none', footer: 'page-slide-in' },
     ];
     await page.goto('/');
     expect(await recordedSlides()).toEqual([]);
     await page.getByRole('link', { name: degreeTitle }).click();
     await expect(page).toHaveURL(/\/omscs\/$/);
-    await expect.poll(recordedSlides).toEqual(expected.slice(0, 2));
+    await expect.poll(recordedSlides).toEqual(expected.slice(0, 1));
     await expect(page.locator('html.page-slide-in')).toHaveCount(0);
     await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(recordedSlides).toEqual(expected);
   });
 }
+
+test('slow cross-page navigation shows a centered status and waits for the destination to load', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const documentGate = Promise.withResolvers();
+  const imageGate = Promise.withResolvers();
+  await page.route('**/omscs/', async route => {
+    await documentGate.promise;
+    await route.continue();
+  });
+  await page.route('**/thumbs/solar-system.webp?*', async route => {
+    await imageGate.promise;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('/');
+    const loader = page.locator('.navigation-loading');
+    const main = page.locator('#main');
+    const waiting = await page.getByRole('link', { name: degreeTitle }).evaluate(link => {
+      link.click();
+      const status = document.querySelector('.navigation-loading');
+      const sourceMain = document.querySelector('#main');
+      const { x, y, width, height } = status.getBoundingClientRect();
+      return {
+        displayed: getComputedStyle(status).display,
+        animation: getComputedStyle(sourceMain).animationName,
+        visibility: getComputedStyle(sourceMain).visibility,
+        x: x + width / 2,
+        y: y + height / 2,
+      };
+    });
+    expect(waiting).toMatchObject({ displayed: 'flex', animation: 'none', visibility: 'visible' });
+    expect(waiting.x).toBeCloseTo(page.viewportSize().width / 2, 0);
+    expect(waiting.y).toBeCloseTo(page.viewportSize().height / 2, 0);
+
+    documentGate.resolve();
+    await page.waitForURL(/\/omscs\/$/, { waitUntil: 'commit' });
+    await expect(loader).toBeVisible();
+    await expect(main).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('.site-header')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/page-slide-in/);
+
+    imageGate.resolve();
+    await expect(loader).toBeHidden();
+    await expect(main).toBeVisible();
+  } finally {
+    documentGate.resolve();
+    imageGate.resolve();
+  }
+});
 
 for (const width of [320, 390, 768, 1280]) {
   test(`the course gallery and header fit at ${width}px`, async ({ page }) => {

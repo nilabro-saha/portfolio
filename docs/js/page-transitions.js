@@ -2,37 +2,39 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const storageKey = 'portfolio-page-slide';
-  let finishNavigation;
-  let exitTimer;
+  let navigating = false;
 
-  // Read the destination marker in the head, before the incoming page paints.
+  // Read the marker before the destination can paint.
   try {
     const arrival = JSON.parse(sessionStorage.getItem(storageKey));
     sessionStorage.removeItem(storageKey);
-    if (!reducedMotion.matches && arrival?.url === location.href && arrival.expires > Date.now()) {
-      root.classList.add('page-slide-in');
+    if (arrival?.url === location.href && arrival.expires > Date.now()) {
+      root.classList.add('page-loading', 'page-arriving');
+      window.addEventListener('load', () => {
+        if (!reducedMotion.matches) root.classList.add('page-slide-in');
+        root.classList.remove('page-loading', 'page-arriving');
+      }, { once: true });
     }
   } catch {
-    // The page can still open normally when session storage is unavailable.
+    // Use normal navigation if session storage is unavailable.
   }
 
   document.addEventListener('animationend', event => {
-    if (event.target.id !== 'main') return;
-    if (event.animationName === 'page-slide-in') root.classList.remove('page-slide-in');
-    if (event.animationName === 'page-slide-out') finishNavigation?.();
+    if (event.target.id === 'main' && event.animationName === 'page-slide-in') {
+      root.classList.remove('page-slide-in');
+    }
   });
 
   window.addEventListener('pagehide', () => {
-    clearTimeout(exitTimer);
-    finishNavigation = undefined;
-    root.classList.remove('page-slide-in', 'page-slide-out');
+    navigating = false;
+    root.classList.remove('page-loading', 'page-arriving', 'page-slide-in');
   });
 
   const pagePath = url => url.pathname.replace(/\/index\.html$/, '/');
 
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || reducedMotion.matches) return;
+        event.shiftKey || event.altKey) return;
 
     const link = event.target.closest('a[href]');
     if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
@@ -44,25 +46,18 @@
     if (pagePath(destination) !== pagePath(new URL(document.querySelector(otherPage).href))) return;
 
     event.preventDefault();
-    if (finishNavigation) return;
-
-    finishNavigation = () => {
-      clearTimeout(exitTimer);
-      finishNavigation = undefined;
-      try {
-        sessionStorage.setItem(storageKey, JSON.stringify({
-          url: destination.href,
-          expires: Date.now() + 15000,
-        }));
-      } catch {
-        // Continue navigating even if the arrival animation cannot be shared.
-      }
-      location.assign(destination.href);
-    };
-
+    if (navigating) return;
+    navigating = true;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        url: destination.href,
+        expires: Date.now() + 60000,
+      }));
+    } catch {
+      // The current page can still show loading feedback until navigation commits.
+    }
     root.classList.remove('page-slide-in');
-    root.classList.add('page-slide-out');
-    // Complete navigation if the browser cancels or suppresses the animation.
-    exitTimer = window.setTimeout(finishNavigation, 260);
+    root.classList.add('page-loading');
+    location.assign(destination.href);
   });
 })();
