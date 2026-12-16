@@ -355,16 +355,41 @@ test('platform links use uniform labels and decorative local icons on the right 
   await page.locator('#academic-work').screenshot({ path: testInfo.outputPath('academic-code-links.png') });
 });
 
+test('the homepage features Georgia Tech coursework and links to the gallery and Solar System demo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const feature = page.getByRole('region', { name: 'Featured' });
+  await expect(page.locator('.hero + .featured-section + #highlights')).toBeVisible();
+  await expect(feature.getByRole('heading', { name: 'Georgia Tech M.S. in Computer Science' })).toBeVisible();
+  const preview = feature.locator('img');
+  await expect(preview).toHaveJSProperty('currentSrc', new URL('./assets/cs7638/solar-system-simulator.png', page.url()).href);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(preview).toHaveJSProperty('currentSrc', new URL('./assets/cs7638/solar-system-simulator.gif', page.url()).href);
+  expect(await preview.evaluate(async image => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  })).toEqual([620, 620]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const galleryLink = feature.getByRole('link', { name: 'Explore project demos' });
+  await galleryLink.click();
+  await expect(page).toHaveURL(/\/omscs\/$/);
+  await page.goto('/');
+  await feature.getByRole('link', { name: 'Open the Solar System particle-filter demo' }).click();
+  await expect(page).toHaveURL(/\/omscs\/#solar-system$/);
+  await expect(page.getByRole('tab', { name: 'Solar System', exact: true, selected: true })).toBeVisible();
+});
+
 test('contacts appear once in the introduction and the old contact anchor remains usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const contacts = page.locator('.hero #contact');
   await expect(contacts.locator('a')).toHaveText(['Email ↗', 'LinkedIn ↗', 'GitHub ↗', 'ORCID ↗', 'View CV ↗']);
-  await expect(page.locator('.hero-positions li')).toHaveText([
+  await expect(page.locator('.hero-positions li > span, .hero-degree > span')).toHaveText([
     'Master of Science in Computer Science (Online) — Georgia Tech',
     'Senior Application Developer IC3 — Oracle',
     'Bachelor of Technology in Mechanical Engineering — NIT Durgapur',
   ]);
+  await expect(page.locator('.hero-degree').getByRole('link', { name: 'View robotics projects' })).toHaveAttribute('href', './omscs/');
   const positions = page.locator('.hero-positions');
   await expect(positions).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(positions).toHaveCSS('font-family', '"Exo 2", Helvetica, Arial, sans-serif');

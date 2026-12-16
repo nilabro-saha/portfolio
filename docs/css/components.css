@@ -1,6 +1,21 @@
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 17px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--paper); font-size: .86rem; font-weight: 600; text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
 .button.primary { color: white; background: var(--vermilion-dark); border-color: var(--vermilion-dark); }
 .button:hover { border-color: var(--vermilion-dark); transform: translateY(-1px); }
+.hero-degree { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.hero-degree a { color: var(--vermilion-dark); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.featured-section { margin-bottom: 32px; }
+.featured-section h2 { margin-bottom: 14px; }
+.coursework-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); align-items: center; gap: clamp(16px, 3vw, 34px); padding: clamp(14px, 2.5vw, 25px); border: 1px solid var(--line); border-left: 3px solid var(--vermilion-dark); border-radius: 6px; background: var(--paper); }
+.coursework-feature-copy h3 { margin: 0; font-size: clamp(1.22rem, 2.4vw, 1.5rem); line-height: 1.25; }
+.coursework-feature-copy p { max-width: 44ch; margin: 10px 0 16px; color: var(--ink-muted); font-size: .9rem; line-height: 1.65; }
+.coursework-feature-image { display: block; justify-self: end; width: min(100%, 305px); overflow: hidden; border-radius: 4px; background: var(--ink); }
+.coursework-feature-image img { display: block; width: 100%; height: auto; }
+.coursework-feature-image:focus-visible { outline-offset: 3px; }
+@media (max-width: 620px) {
+  .featured-section { margin-bottom: 24px; }
+  .coursework-feature { grid-template-columns: minmax(0, 1fr); }
+  .coursework-feature-image { justify-self: center; }
+}
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .highlights-grid, .achievements-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .achievements-grid .preview-link { aspect-ratio: 2 / 1; }
