@@ -41,6 +41,37 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await expect(portfolio).toHaveAttribute('aria-current', 'page');
 });
 
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`cross-page slides respect ${reducedMotion} motion preference`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      window.addEventListener('pagereveal', async event => {
+        if (!event.viewTransition) {
+          window.pageSlide = null;
+          return;
+        }
+        await event.viewTransition.ready;
+        const root = document.documentElement;
+        window.pageSlide = {
+          entering: getComputedStyle(root, '::view-transition-new(root)').animationName,
+          leaving: getComputedStyle(root, '::view-transition-old(root)').animationName,
+          direction: getComputedStyle(root).getPropertyValue('--page-slide-enter').trim(),
+        };
+      });
+    });
+    await page.goto('/');
+    const expected = direction => reducedMotion === 'reduce' ? null : {
+      entering: 'page-slide-in', leaving: 'page-slide-out', direction,
+    };
+    await page.getByRole('link', { name: degreeTitle }).click();
+    await expect(page).toHaveURL(/\/omscs\/$/);
+    await expect.poll(() => page.evaluate(() => window.pageSlide)).toEqual(expected('100%'));
+    await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => page.evaluate(() => window.pageSlide)).toEqual(expected('-100%'));
+  });
+}
+
 for (const width of [320, 390, 768, 1280]) {
   test(`the course gallery and header fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
