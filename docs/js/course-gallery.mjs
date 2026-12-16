@@ -2,15 +2,30 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 for (const gallery of document.querySelectorAll('[data-course-gallery]')) {
   const strip = gallery.querySelector('.gallery-strip');
-  const items = [...strip.querySelectorAll('.gallery-thumb')].map(tab => ({
-    tab,
-    panel: document.getElementById(tab.hash.slice(1)),
-  }));
+  const items = [...strip.querySelectorAll('.gallery-thumb')].map(tab => {
+    const panel = document.getElementById(tab.hash.slice(1));
+    const preview = panel.querySelector('[data-animation]');
+    return {
+      tab,
+      panel,
+      preview,
+      poster: preview?.getAttribute('src'),
+      toggle: panel.querySelector('.course-motion-toggle'),
+      playing: false,
+    };
+  });
   let selected;
+
+  function setPlaying(item, playing) {
+    if (!item?.preview || item.playing === playing) return;
+    item.playing = playing;
+    item.preview.src = playing ? item.preview.dataset.animation : item.poster;
+    item.toggle.textContent = playing ? 'Show still' : 'Play animation';
+  }
 
   function select(item) {
     if (selected === item) return;
-    selected?.panel.querySelector('video')?.pause();
+    setPlaying(selected, false);
     for (const { tab, panel } of items) {
       const active = panel === item.panel;
       tab.setAttribute('aria-selected', String(active));
@@ -28,18 +43,16 @@ for (const gallery of document.querySelectorAll('[data-course-gallery]')) {
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', tab.id);
     panel.tabIndex = 0;
+    if (item.toggle) {
+      item.toggle.hidden = false;
+      item.toggle.addEventListener('click', () => setPlaying(item, !item.playing));
+    }
 
     tab.addEventListener('click', event => {
       event.preventDefault();
       select(item);
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      const video = panel.querySelector('video');
-      if (video && !reducedMotion.matches) {
-        video.muted = true;
-        video.play().catch(() => {
-          // The native controls remain available if playback is blocked.
-        });
-      }
+      if (!reducedMotion.matches) setPlaying(item, true);
     });
     tab.addEventListener('keydown', event => {
       if (event.key === ' ') {
@@ -63,4 +76,8 @@ for (const gallery of document.querySelectorAll('[data-course-gallery]')) {
   }
 
   select(items.find(({ tab }) => tab.hash === location.hash) ?? items[0]);
+  if (!reducedMotion.matches) setPlaying(selected, true);
+  reducedMotion.addEventListener('change', event => {
+    if (event.matches) setPlaying(selected, false);
+  });
 }

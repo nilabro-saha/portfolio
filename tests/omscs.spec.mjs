@@ -99,39 +99,42 @@ for (const width of [320, 390, 768, 1280]) {
   });
 }
 
-test('keyboard navigation stays paused until a thumbnail is activated', async ({ page }) => {
+test('arrow navigation shows stills until a thumbnail is activated', async ({ page }) => {
   await page.goto('/omscs/');
   const gallery = page.locator('.course-gallery');
-  const activeVideo = gallery.getByRole('tabpanel').locator('video');
-  await expect(activeVideo).toHaveJSProperty('paused', true);
+  const activeImage = gallery.getByRole('tabpanel').getByRole('img');
+  await expect(activeImage).toHaveAttribute('src', /hop-scotch-replay\.gif$/);
   await gallery.getByRole('tab', { name: 'Hop Scotch', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(gallery.getByRole('tab', { selected: true })).toBeFocused();
   await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Solar System');
-  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await expect(activeImage).toHaveAttribute('src', /solar-system\.webp/);
   await page.keyboard.press('Enter');
-  await expect(activeVideo).toHaveJSProperty('paused', false);
+  await expect(activeImage).toHaveAttribute('src', /solar-system-replay\.gif$/);
   await page.keyboard.press('End');
   await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Indiana Drones SLAM');
-  await expect(gallery.locator('#solar-system video')).toHaveJSProperty('paused', true);
-  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await expect(gallery.locator('#solar-system img')).toHaveAttribute('src', /solar-system\.webp/);
+  await expect(activeImage).toHaveAttribute('src', /indiana-drones-slam\.webp/);
   await page.keyboard.press('Space');
-  await expect(activeVideo).toHaveJSProperty('paused', false);
+  await expect(activeImage).toHaveAttribute('src', /indiana-drones-slam-replay\.gif$/);
   await page.keyboard.press('Home');
-  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Hop Scotch');
-  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await expect(activeImage).toHaveAttribute('src', /hop-scotch\.webp$/);
 });
 
-test('reduced motion keeps thumbnail selections paused with native playback available', async ({ page }) => {
+test('reduced motion loads a still and allows the viewer to start and stop animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/omscs/');
-  await page.getByRole('tab', { name: 'Solar System', exact: true }).click();
-  const video = page.getByRole('tabpanel').locator('video');
-  await expect(video).toHaveJSProperty('paused', true);
-  await expect(video).toHaveJSProperty('controls', true);
+  await page.goto('/omscs/#solar-system');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toHaveAccessibleName('Solar System');
+  const image = panel.getByRole('img');
+  await expect(image).toHaveAttribute('src', /solar-system\.webp/);
+  await panel.getByRole('button', { name: 'Play animation' }).click();
+  await expect(image).toHaveAttribute('src', /solar-system-replay\.gif$/);
+  await panel.getByRole('button', { name: 'Show still' }).click();
+  await expect(image).toHaveAttribute('src', /solar-system\.webp/);
 });
 
-test('all replays play and the smoothing image opens under a repository path', async ({ page }) => {
+test('GIFs load, MP4s download, and the smoothing image opens under a repository path', async ({ page }) => {
   await page.context().route('**/portfolio-preview/**', route => {
     const url = new URL(route.request().url());
     url.pathname = url.pathname.replace('/portfolio-preview/', '/');
@@ -152,35 +155,33 @@ test('all replays play and the smoothing image opens under a repository path', a
       return image.naturalWidth;
     })).toBe(224);
   }
-  const videos = gallery.locator('video');
-  await expect(videos).toHaveCount(6);
-  for (const video of await videos.all()) {
-    const panelId = await video.locator('..').getAttribute('id');
+  const previews = gallery.locator('img[data-animation]');
+  await expect(previews).toHaveCount(6);
+  for (const preview of await previews.all()) {
+    const panel = preview.locator('..');
+    const panelId = await panel.getAttribute('id');
     const tab = gallery.locator(`a[href="#${panelId}"]`);
     await tab.click();
     await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await expect(video).toBeVisible();
-    await expect(video).toHaveAttribute('preload', 'none');
-    await expect(video).toHaveJSProperty('controls', true);
-    await expect(video).toHaveJSProperty('paused', false);
-    await expect(video).toHaveJSProperty('muted', true);
-    await expect(video).toHaveJSProperty('videoWidth', 1440);
-    const media = await video.evaluate(async element => {
-      const poster = new Image();
-      poster.src = element.poster;
-      await poster.decode();
-      return { source: element.currentSrc, width: element.videoWidth, height: element.videoHeight, duration: element.duration };
+    await expect(preview).toBeVisible();
+    const media = await preview.evaluate(async image => {
+      await image.decode();
+      return { source: image.currentSrc, width: image.naturalWidth, height: image.naturalHeight };
     });
     expect(media.source).toContain('/portfolio-preview/assets/cs7638/');
-    expect([media.width, media.height]).toEqual([1440, 1000]);
-    expect(media.duration).toBeGreaterThan(0);
-    const replay = video.locator('..').getByRole('link', { name: /^Open replay/ });
-    expect(new URL(await replay.getAttribute('href'), page.url()).href).toBe(media.source);
+    expect(media.source).toMatch(/-replay\.gif$/);
+    expect(media.width).toBeGreaterThanOrEqual(800);
+    expect(media.width / media.height).toBeCloseTo(1.44);
+
+    const replay = panel.getByRole('link', { name: /^Download MP4/ });
+    await expect(replay).toHaveAttribute('download', '');
+    const downloadUrl = new URL(await replay.getAttribute('href'), page.url());
+    expect(downloadUrl.pathname).toBe(new URL(media.source).pathname.replace('.gif', '.mp4'));
   }
 
   await gallery.getByRole('tab', { name: 'Warehouse Path Smoothing', exact: true }).click();
   await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Warehouse Path Smoothing');
-  await expect(videos.last()).toHaveJSProperty('paused', true);
+  await expect(previews.last()).toHaveAttribute('src', /indiana-drones-slam\.webp/);
   const smoothing = gallery.getByRole('link', { name: /^View full-size image for Warehouse Path Smoothing/ });
   await expect(smoothing).toHaveAttribute('target', '_blank');
   const image = gallery.getByRole('tabpanel').getByRole('img');
@@ -192,5 +193,18 @@ test('all replays play and the smoothing image opens under a repository path', a
   const [fullSize] = await Promise.all([page.waitForEvent('popup'), smoothing.click()]);
   await expect(fullSize).toHaveURL(/\/portfolio-preview\/assets\/cs7638\/warehouse-path-smoothing\.webp$/);
   await expect(fullSize.locator('img')).toHaveJSProperty('naturalWidth', 1440);
+
+  // Chrome's download requests bypass the route that emulates the repository path.
+  await page.goto('/omscs/');
+  for (const preview of await previews.all()) {
+    const panel = preview.locator('..');
+    const panelId = await panel.getAttribute('id');
+    await gallery.locator(`a[href="#${panelId}"]`).click();
+    const replay = panel.getByRole('link', { name: /^Download MP4/ });
+    const [download] = await Promise.all([page.waitForEvent('download'), replay.click()]);
+    const expectedFilename = (await preview.getAttribute('data-animation')).split('/').at(-1).replace('.gif', '.mp4');
+    expect(download.suggestedFilename()).toBe(expectedFilename);
+    expect(await download.failure()).toBeNull();
+  }
   expect(errors).toEqual([]);
 });

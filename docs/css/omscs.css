@@ -11,15 +11,22 @@
 .gallery-thumb:focus-visible, .gallery-panel:focus-visible { outline-offset: -3px; }
 .gallery-panel + .gallery-panel { border-top: 1px solid var(--line); }
 .gallery-panel[role="tabpanel"] { border-top: 0; }
-.course-video, .course-image { display: block; width: 100%; height: auto; max-height: 62vh; aspect-ratio: 36 / 25; object-fit: contain; background: var(--ink); }
+.course-image { display: block; width: 100%; height: auto; max-height: 62vh; aspect-ratio: 36 / 25; object-fit: contain; background: var(--ink); }
 .gallery-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: start; padding: 16px 20px; }
 .gallery-caption h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
 .gallery-caption p { grid-column: 1; margin: 5px 0 0; color: var(--ink-muted); font-size: .88rem; }
 .course-media-link { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 44px; color: var(--vermilion-dark); font-size: .82rem; font-weight: 650; }
+.course-media-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.course-motion-toggle, .course-download { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid var(--vermilion-dark); border-radius: 5px; font: inherit; font-size: .82rem; font-weight: 650; }
+.course-motion-toggle { color: var(--vermilion-dark); background: var(--paper); cursor: pointer; }
+.course-motion-toggle[hidden] { display: none; }
+.course-download { color: var(--paper); background: var(--vermilion-dark); text-decoration: none; }
+.course-motion-toggle:hover, .course-download:hover { text-decoration: underline; }
 
 @media (max-width: 700px) {
   .omscs-intro { padding-block: 24px 20px; }
   .course-section { padding-top: 22px; }
   .gallery-caption { grid-template-columns: minmax(0, 1fr); padding: 12px 14px 8px; }
   .course-media-link { grid-column: 1; grid-row: auto; justify-self: start; }
+  .course-media-actions { grid-column: 1; grid-row: auto; margin-top: 10px; }
 }

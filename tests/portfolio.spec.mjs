@@ -213,7 +213,8 @@ test('without JavaScript all content and native navigation remain available', as
   await expect(page).toHaveURL(/#background$/);
   await expect(page.locator('#background h2')).toBeInViewport();
   await page.goto('/omscs/');
-  await expect(page.locator('#cs-7638 video')).toHaveCount(6);
+  await expect(page.locator('#cs-7638 img[data-animation][src*=".webp"]')).toHaveCount(6);
+  await expect(page.locator('#cs-7638 a[download]')).toHaveCount(6);
   await page.getByRole('link', { name: 'Warehouse Path Smoothing', exact: true }).click();
   await expect(page).toHaveURL(/\/omscs\/#path-smoothing$/);
   await expect(page.locator('#path-smoothing')).toBeInViewport();
