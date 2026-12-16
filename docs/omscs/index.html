@@ -11,12 +11,12 @@
   <link as="font" crossorigin href="../assets/fonts/PlayfairDisplayVariable-Latin.woff2" rel="preload" type="font/woff2"/>
   <link href="../css/tokens.css" rel="stylesheet"/>
   <link href="../css/base.css?v=playfair-sections-5" rel="stylesheet"/>
-  <link href="../css/layout.css?v=section-menus" rel="stylesheet"/>
+  <link href="../css/layout.css?v=round-section-links" rel="stylesheet"/>
   <link href="../css/page-transitions.css?v=loading" rel="stylesheet"/>
   <script src="../js/page-transitions.js?v=loading"></script>
   <link href="../css/components.css?v=four-highlights-9" rel="stylesheet"/>
   <link href="../css/omscs.css?v=gif-gallery" rel="stylesheet"/>
-  <script src="../js/main.mjs?v=section-menus" type="module"></script>
+  <script src="../js/main.mjs?v=round-section-links" type="module"></script>
   <script src="../js/course-gallery.mjs?v=eager-gifs" type="module"></script>
 </head>
 <body id="top">
@@ -32,6 +32,7 @@
           <svg aria-hidden="true" class="icon"><use href="../assets/icons.svg#chevron-down"/></svg>
         </summary>
         <ul class="section-menu">
+          <li><a href="../#featured-title">Featured</a></li>
           <li><a href="../#highlights">Highlights</a></li>
           <li><a href="../#academic-work">Academic work</a></li>
           <li><a href="../#publications">Publications</a></li>
@@ -58,13 +59,17 @@
   <main id="main">
     <div class="hero omscs-intro">
       <p class="eyebrow">Specialization in Computational Perception and Robotics</p>
-      <h1>M.S. in Computer Science at Georgia Tech</h1>
+      <div class="section-heading-line">
+       <h1 id="intro-title"><a class="section-permalink" href="#intro-title">M.S. in Computer Science at Georgia Tech</a></h1>
+      </div>
     </div>
 
     <section aria-labelledby="cs-7638-title" class="page-section course-section" id="cs-7638">
       <div class="section-heading">
         <p class="section-index">CS 7638 · Fall 2026 · Completed · Grade A (96.74%)</p>
-        <h2 id="cs-7638-title">Robotics: AI Techniques</h2>
+        <div class="section-heading-line">
+         <h2 id="cs-7638-title"><a class="section-permalink" href="#cs-7638">Robotics: AI Techniques</a></h2>
+        </div>
         <p class="section-intro">Six projects in Bayesian filtering, search, PID control, and simultaneous localization and mapping (SLAM), captured in the course simulators.</p>
       </div>
 
@@ -191,12 +196,16 @@
     </section>
     <section aria-labelledby="cs-6601-title" class="page-section course-section" id="cs-6601">
       <p class="section-index">CS 6601 · Spring 2027 · Upcoming</p>
-      <h2 id="cs-6601-title">Artificial Intelligence</h2>
+      <div class="section-heading-line">
+       <h2 id="cs-6601-title"><a class="section-permalink" href="#cs-6601">Artificial Intelligence</a></h2>
+      </div>
       <p class="section-intro">Topics include search and optimization, probabilistic reasoning, and classical machine learning.</p>
     </section>
     <section aria-labelledby="cs-8001-odt-title" class="page-section course-section" id="cs-8001-odt">
       <p class="section-index">CS 8001 ODT · Spring 2027 · Upcoming seminar</p>
-      <h2 id="cs-8001-odt-title">Agentic AI for Digital Twins: Agents that Reason with Physics Simulators</h2>
+      <div class="section-heading-line">
+       <h2 id="cs-8001-odt-title"><a class="section-permalink" href="#cs-8001-odt">Agentic AI for Digital Twins: Agents that Reason with Physics Simulators</a></h2>
+      </div>
       <p class="section-intro">The seminar explores how language-model agents use physics simulators to reason about dynamic systems.</p>
     </section>
   </main>

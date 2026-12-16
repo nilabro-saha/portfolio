@@ -13,11 +13,11 @@
   <link as="font" crossorigin="" href="./assets/fonts/PlayfairDisplayVariable-Latin.woff2" rel="preload" type="font/woff2"/>
   <link href="./css/tokens.css" rel="stylesheet"/>
   <link href="./css/base.css?v=playfair-sections-5" rel="stylesheet"/>
-  <link href="./css/layout.css?v=section-menus" rel="stylesheet"/>
+  <link href="./css/layout.css?v=round-section-links" rel="stylesheet"/>
   <link href="./css/page-transitions.css?v=loading" rel="stylesheet"/>
   <script src="./js/page-transitions.js?v=loading"></script>
-  <link href="./css/components.css?v=coursework-simulator" rel="stylesheet"/>
-  <script src="./js/main.mjs?v=section-menus" type="module">
+  <link href="./css/components.css?v=section-links" rel="stylesheet"/>
+  <script src="./js/main.mjs?v=round-section-links" type="module">
   </script>
  </head>
  <body id="top">
@@ -35,6 +35,7 @@
       <svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#chevron-down"/></svg>
      </summary>
      <ul class="section-menu">
+      <li><a href="#featured-title">Featured</a></li>
       <li><a href="#highlights">Highlights</a></li>
       <li><a href="#academic-work">Academic work</a></li>
       <li><a href="#publications">Publications</a></li>
@@ -62,7 +63,9 @@
     <p class="eyebrow">
      Nilabro’s portfolio
     </p>
-    <h1 id="intro-title">Hello, I’m Nilabro<span class="heading-period">.</span></h1>
+    <div class="section-heading-line">
+     <h1 id="intro-title"><a class="section-permalink" href="#intro-title">Hello, I’m Nilabro<span class="heading-period">.</span></a></h1>
+    </div>
     <p class="lede">
      I’m a mechanical engineer working across mechanism simulation, robotics, and software systems. My research spans wearable mechanisms, interactive kinematics education, and parallel-kinematic modelling.
     </p>
@@ -124,7 +127,9 @@
     </ul>
    </div>
    <section aria-labelledby="featured-title" class="featured-section">
-    <h2 id="featured-title">Featured</h2>
+    <div class="section-heading-line">
+     <h2 id="featured-title"><a class="section-permalink" href="#featured-title">Featured</a></h2>
+    </div>
     <article aria-labelledby="coursework-feature-title" class="coursework-feature">
      <div class="coursework-feature-copy">
       <h3 id="coursework-feature-title">Georgia Tech M.S. in Computer Science</h3>
@@ -146,9 +151,9 @@
        At a glance
       </p>
       <div class="heading-row">
-       <h2 id="highlights-title">
-        Highlights
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="highlights-title"><a class="section-permalink" href="#highlights">Highlights</a></h2>
+       </div>
        <p class="section-intro">
         Mechanisms, modelling, and engineering at scale.
        </p>
@@ -213,9 +218,9 @@
        Research &amp; development
       </p>
       <div class="heading-row">
-       <h2 id="academic-work-title">
-        Academic work
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="academic-work-title"><a class="section-permalink" href="#academic-work">Academic work</a></h2>
+       </div>
        <p class="section-intro">
         Five projects and seminar reviews at the intersection of mechanism theory, simulation, and robotics.
        </p>
@@ -403,9 +408,9 @@
        Selected publications
       </p>
       <div class="heading-row">
-       <h2 id="publications-title">
-        Publications
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="publications-title"><a class="section-permalink" href="#publications">Publications</a></h2>
+       </div>
        <p class="section-intro">
         First-author conference research on making mechanism behaviour visible.
        </p>
@@ -497,9 +502,9 @@
        Academic foundation
       </p>
       <div class="heading-row">
-       <h2 id="background-title">
-        Education
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="background-title"><a class="section-permalink" href="#background">Education</a></h2>
+       </div>
        <p class="section-intro">
         Mechanical engineering foundations and ongoing graduate study in computational perception and robotics.
        </p>
@@ -573,9 +578,9 @@
        Academic recognition
       </p>
       <div class="heading-row">
-       <h2 id="academic-achievements-title">
-        Academic achievements
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="academic-achievements-title"><a class="section-permalink" href="#academic-achievements">Academic achievements</a></h2>
+       </div>
        <p class="section-intro">
         A selection of awards, mentoring, and research presentations.
        </p>
@@ -766,9 +771,9 @@
        Professional recognition
       </p>
       <div class="heading-row">
-       <h2 id="professional-achievements-title">
-        Professional achievements
-       </h2>
+       <div class="section-heading-line">
+        <h2 id="professional-achievements-title"><a class="section-permalink" href="#professional-achievements">Professional achievements</a></h2>
+       </div>
        <p class="section-intro">
         Selected recognition and credentials, alongside the engineering impact described in Highlights.
        </p>

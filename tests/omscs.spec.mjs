@@ -13,20 +13,20 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio-menu .section-menu')).toBeVisible();
   expect((await intro.boundingBox()).y).toBe(top);
-  await intro.getByRole('heading', { level: 1 }).click();
+  await intro.locator('.lede').click();
   await expect(page.locator('.portfolio-menu .section-menu')).toBeHidden();
 
-  const omscs = page.getByRole('link', { name: degreeTitle });
+  const omscs = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: degreeTitle });
   await omscs.click();
   await expect(page).toHaveURL(/\/omscs\/$/);
   await expect(omscs).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(degreeTitle);
-  await expect(page.locator('.omscs-intro .eyebrow:has(+ h1)')).toHaveText('Specialization in Computational Perception and Robotics');
+  await expect(page.locator('.omscs-intro .eyebrow:has(+ .section-heading-line h1)')).toHaveText('Specialization in Computational Perception and Robotics');
   await expect(page).toHaveTitle(`${degreeTitle} | Nilabro Saha`);
   await page.goto('/omscs/#cs-7638');
   await expect(page.getByRole('heading', { name: 'Robotics: AI Techniques' })).toBeInViewport();
   await toggle.click();
-  await page.getByRole('link', { name: 'Publications', exact: true }).click();
+  await page.locator('.portfolio-menu').getByRole('link', { name: 'Publications', exact: true }).click();
   await expect(page).toHaveURL(/\/#publications$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/omscs\/#cs-7638$/);
@@ -104,7 +104,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     ];
     await page.goto('/');
     expect(await recordedSlides()).toEqual([]);
-    await page.getByRole('link', { name: degreeTitle }).click();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: degreeTitle }).click();
     await expect(page).toHaveURL(/\/omscs\/$/);
     await expect.poll(recordedSlides).toEqual(expected.slice(0, 1));
     await expect(page.locator('html.page-slide-in')).toHaveCount(0);
@@ -131,7 +131,7 @@ test('slow cross-page navigation shows a centered status and waits for the desti
     await page.goto('/');
     const loader = page.locator('.navigation-loading');
     const main = page.locator('#main');
-    const waiting = await page.getByRole('link', { name: degreeTitle }).evaluate(link => {
+    const waiting = await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: degreeTitle }).evaluate(link => {
       link.click();
       const status = document.querySelector('.navigation-loading');
       const sourceMain = document.querySelector('#main');
@@ -168,7 +168,7 @@ for (const width of [320, 390, 768, 1280]) {
   test(`the course gallery and header fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/omscs/');
-    await expect(page.getByRole('link', { name: degreeTitle })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: degreeTitle })).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#cs-7638 .section-index')).toHaveText('CS 7638 · Fall 2026 · Completed · Grade A (96.74%)');
     await expect(page.locator('#cs-6601')).toContainText('CS 6601 · Spring 2027 · Upcoming');
     await expect(page.locator('#cs-8001-odt')).toContainText('CS 8001 ODT · Spring 2027 · Upcoming seminar');
@@ -255,7 +255,7 @@ test('GIFs load, MP4s download, and the smoothing image opens under a repository
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/portfolio-preview/');
-  await page.getByRole('link', { name: degreeTitle }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: degreeTitle }).click();
   await expect(page).toHaveURL(/\/portfolio-preview\/omscs\/$/);
 
   const gallery = page.locator('#cs-7638 .course-gallery');

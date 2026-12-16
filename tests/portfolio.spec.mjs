@@ -73,6 +73,34 @@ test('native section links update hashes and support direct loading and browser 
   await expect(page.locator('.site-header')).toBeInViewport();
 });
 
+test('each section has a working permalink and clipboard button', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [path, anchors] of [
+    ['/', ['intro-title', 'featured-title', 'highlights', 'academic-work', 'publications', 'background', 'academic-achievements', 'professional-achievements']],
+    ['/omscs/', ['intro-title', 'cs-7638', 'cs-6601', 'cs-8001-odt']],
+  ]) {
+    await page.goto(`${path}?preview=links`);
+    const headings = page.locator('.section-heading-line');
+    await expect(headings).toHaveCount(anchors.length);
+    for (const [index, heading] of (await headings.all()).entries()) {
+      const id = anchors[index];
+      const link = heading.locator('.section-permalink');
+      await expect(link).toHaveAttribute('href', `#${id}`);
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+      const button = heading.getByRole('button', { name: /^Copy link to / });
+      await expect(button.locator('use')).toHaveAttribute('href', /#link$/);
+      await expect(button).toHaveCSS('border-radius', '50%');
+      await expect(button).toHaveCSS('border-top-color', 'rgb(86, 91, 96)');
+      await button.click();
+      await expect(heading.getByRole('status')).toHaveText('Link copied');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`${path}#${id}`, page.url()).href);
+    }
+    await headings.last().locator('.section-permalink').click();
+    expect(new URL(page.url()).hash).toBe(`#${anchors.at(-1)}`);
+  }
+});
+
 for (const width of [390, 768, 1024, 1440]) {
   test(`responsive page and readable previews at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
@@ -182,7 +210,7 @@ test('mobile menu expands in flow, closes on Escape and navigation, and restores
   await toggle.click();
   await expect(page.locator('.portfolio-menu')).toHaveJSProperty('open', true);
   expect((await intro.boundingBox()).y).toBeGreaterThan(before.y);
-  await page.getByRole('link', { name: 'Highlights', exact: true }).focus();
+  await page.locator('.portfolio-menu').getByRole('link', { name: 'Highlights', exact: true }).focus();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
   await expect(page.locator('.portfolio-menu .section-menu')).toBeHidden();
@@ -222,7 +250,7 @@ test('without JavaScript all content and native navigation remain available', as
   await expect(page).toHaveURL(/\/omscs\/#path-smoothing$/);
   await expect(page.locator('#path-smoothing')).toBeInViewport();
   await page.locator('.portfolio-menu .menu-toggle').click();
-  await page.getByRole('link', { name: 'Education', exact: true }).click();
+  await page.locator('.portfolio-menu').getByRole('link', { name: 'Education', exact: true }).click();
   await expect(page).toHaveURL(/\/#background$/);
   await context.close();
 });
