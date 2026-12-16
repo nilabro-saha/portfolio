@@ -77,10 +77,11 @@ test('each section has a working permalink and clipboard button', async ({ page,
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [path, anchors] of [
-    ['/', ['intro-title', 'featured-title', 'highlights', 'academic-work', 'publications', 'background', 'academic-achievements', 'professional-achievements']],
-    ['/omscs/', ['intro-title', 'cs-7638', 'cs-6601', 'cs-8001-odt']],
+    ['/', ['featured-title', 'highlights', 'academic-work', 'publications', 'background', 'academic-achievements', 'professional-achievements']],
+    ['/omscs/', ['cs-7638', 'cs-6601', 'cs-8001-odt']],
   ]) {
     await page.goto(`${path}?preview=links`);
+    await expect(page.locator('.hero h1 a, .hero .section-copy-button')).toHaveCount(0);
     const headings = page.locator('.section-heading-line');
     await expect(headings).toHaveCount(anchors.length);
     for (const [index, heading] of (await headings.all()).entries()) {
