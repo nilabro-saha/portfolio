@@ -68,7 +68,7 @@
             <span>Solar System</span>
           </a>
           <a aria-label="Warehouse Path Search" class="gallery-thumb" href="#path-search" id="path-search-tab">
-            <img alt="" src="../assets/cs7638/thumbs/warehouse-path-search.webp" width="224" height="120"/>
+            <img alt="" src="../assets/cs7638/thumbs/warehouse-path-search.webp?v=branching-warehouse" width="224" height="120"/>
             <span>Path Search</span>
           </a>
           <a aria-label="Warehouse Path Smoothing" class="gallery-thumb" href="#path-smoothing" id="path-smoothing-tab">
@@ -76,7 +76,7 @@
             <span>Path Smoothing</span>
           </a>
           <a aria-label="Drone PID Control" class="gallery-thumb" href="#drone-pid" id="drone-pid-tab">
-            <img alt="" src="../assets/cs7638/thumbs/drone-pid-control.webp" width="224" height="120"/>
+            <img alt="" src="../assets/cs7638/thumbs/drone-pid-control.webp?v=outbound-and-return" width="224" height="120"/>
             <span>Drone PID</span>
           </a>
           <a aria-label="Stochastic Warehouse Policy" class="gallery-thumb" href="#warehouse-policy" id="warehouse-policy-tab">
@@ -111,11 +111,11 @@
 
         <article aria-labelledby="path-search-title" class="gallery-panel" id="path-search">
           <video aria-labelledby="path-search-title" class="course-video" controls playsinline preload="none" width="1440" height="1000"
-                 poster="../assets/cs7638/warehouse-path-search.webp" src="../assets/cs7638/warehouse-path-search-replay.mp4"></video>
+                 poster="../assets/cs7638/warehouse-path-search.webp?v=branching-warehouse" src="../assets/cs7638/warehouse-path-search-replay.mp4?v=branching-warehouse"></video>
           <div class="gallery-caption">
             <h3 id="path-search-title">Warehouse Path Search</h3>
-            <p>I used A* to find low-cost delivery routes while limiting how many cells the robot inspects. This run delivers 20 boxes in the required order.</p>
-            <a class="course-media-link" href="../assets/cs7638/warehouse-path-search-replay.mp4">Open replay<span class="sr-only"> for Warehouse Path Search</span></a>
+            <p>My A* planner chooses among connected aisles in a custom warehouse, where the shelves can be reached from several directions. The robot collects five crates from different parts of the floor and delivers them in order.</p>
+            <a class="course-media-link" href="../assets/cs7638/warehouse-path-search-replay.mp4?v=branching-warehouse">Open replay<span class="sr-only"> for Warehouse Path Search</span></a>
           </div>
         </article>
 
@@ -131,11 +131,11 @@
 
         <article aria-labelledby="pid-title" class="gallery-panel" id="drone-pid">
           <video aria-labelledby="pid-title" class="course-video" controls playsinline preload="none" width="1440" height="1000"
-                 poster="../assets/cs7638/drone-pid-control.webp" src="../assets/cs7638/drone-pid-control-replay.mp4"></video>
+                 poster="../assets/cs7638/drone-pid-control.webp?v=outbound-and-return" src="../assets/cs7638/drone-pid-control-replay.mp4?v=outbound-and-return"></video>
           <div class="gallery-caption">
             <h3 id="pid-title">Drone PID Control</h3>
-            <p>My thrust controller tracks 22 m and 15 m altitude setpoints under rotor speed loss and a changing payload. The plot shows the overshoot after payload release and the recovery.</p>
-            <a class="course-media-link" href="../assets/cs7638/drone-pid-control-replay.mp4">Open replay<span class="sr-only"> for Drone PID Control</span></a>
+            <p>My thrust and roll PID controllers guide a custom flight with a 20 m climb and a 24 m outbound leg. The drone descends to 10 m, reverses direction, and lands. The plot compares commanded and actual horizontal positions.</p>
+            <a class="course-media-link" href="../assets/cs7638/drone-pid-control-replay.mp4?v=outbound-and-return">Open replay<span class="sr-only"> for Drone PID Control</span></a>
           </div>
         </article>
 
