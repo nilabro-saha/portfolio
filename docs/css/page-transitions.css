@@ -1,6 +1,4 @@
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
   :root {
     --page-slide-enter: 100%;
     --page-slide-exit: -100%;
