@@ -44,31 +44,33 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
 for (const reducedMotion of ['no-preference', 'reduce']) {
   test(`cross-page slides respect ${reducedMotion} motion preference`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
+    const slides = [];
+    await page.exposeFunction('recordPageSlide', slide => slides.push(slide));
     await page.addInitScript(() => {
-      window.addEventListener('pagereveal', async event => {
-        if (!event.viewTransition) {
-          window.pageSlide = null;
-          return;
-        }
-        await event.viewTransition.ready;
-        const root = document.documentElement;
-        window.pageSlide = {
-          entering: getComputedStyle(root, '::view-transition-new(root)').animationName,
-          leaving: getComputedStyle(root, '::view-transition-old(root)').animationName,
-          direction: getComputedStyle(root).getPropertyValue('--page-slide-enter').trim(),
-        };
+      document.addEventListener('animationstart', event => {
+        if (event.target !== document.body || !event.animationName.startsWith('page-slide-')) return;
+        window.recordPageSlide({
+          name: event.animationName,
+          offset: getComputedStyle(document.documentElement).getPropertyValue('--page-slide-offset').trim(),
+        });
       });
     });
     await page.goto('/');
-    const expected = direction => reducedMotion === 'reduce' ? null : {
-      entering: 'page-slide-in', leaving: 'page-slide-out', direction,
-    };
+    expect(slides).toEqual([]);
     await page.getByRole('link', { name: degreeTitle }).click();
     await expect(page).toHaveURL(/\/omscs\/$/);
-    await expect.poll(() => page.evaluate(() => window.pageSlide)).toEqual(expected('100%'));
     await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect.poll(() => page.evaluate(() => window.pageSlide)).toEqual(expected('-100%'));
+    if (reducedMotion === 'reduce') {
+      expect(slides).toEqual([]);
+    } else {
+      await expect.poll(() => slides).toEqual([
+        { name: 'page-slide-out', offset: '-28vw' },
+        { name: 'page-slide-in', offset: '28vw' },
+        { name: 'page-slide-out', offset: '28vw' },
+        { name: 'page-slide-in', offset: '-28vw' },
+      ]);
+    }
   });
 }
 

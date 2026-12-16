@@ -1,31 +1,27 @@
 @media (prefers-reduced-motion: no-preference) {
   :root {
-    --page-slide-enter: 100%;
-    --page-slide-exit: -100%;
+    --page-slide-offset: 28vw;
   }
 
   :root.portfolio-page {
-    --page-slide-enter: -100%;
-    --page-slide-exit: 100%;
+    --page-slide-offset: -28vw;
   }
 
-  ::view-transition { overflow: clip; }
+  :root.page-slide-in, :root.page-slide-out { overflow-x: clip; }
 
-  ::view-transition-old(root) {
-    animation: page-slide-out 280ms cubic-bezier(.22, .7, .25, 1) both;
-    mix-blend-mode: normal;
+  :root.page-slide-out body {
+    animation: page-slide-out 180ms ease-in both;
   }
 
-  ::view-transition-new(root) {
+  :root.page-slide-in body {
     animation: page-slide-in 280ms cubic-bezier(.22, .7, .25, 1) both;
-    mix-blend-mode: normal;
   }
 }
 
 @keyframes page-slide-out {
-  to { transform: translateX(var(--page-slide-exit)); }
+  to { transform: translateX(var(--page-slide-offset)); opacity: .55; }
 }
 
 @keyframes page-slide-in {
-  from { transform: translateX(var(--page-slide-enter)); }
+  from { transform: translateX(var(--page-slide-offset)); opacity: .55; }
 }
