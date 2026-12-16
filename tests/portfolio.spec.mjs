@@ -35,7 +35,7 @@ test('preserves all content, evidence previews, and configured destinations', as
   await expect(page.locator('#highlights h3')).toHaveText([
     'Research & mechanisms.', 'Academics & leadership.', 'Data & performance.', 'Enterprise applications & AI.',
   ]);
-  await expect(page.locator('#highlights li')).toHaveCount(14);
+  await expect(page.locator('#highlights li')).toHaveCount(15);
   await expect(page.locator('.carousel, .section-rail, [data-carousel]')).toHaveCount(0);
   await expect(page.locator('#academic-work img[src*="seminar-"]')).toHaveCount(2);
   await expect(page.locator('[data-link-key="seminar-wearable-technology"]')).toHaveAttribute('href', 'https://doi.org/10.5281/zenodo.22843036');
@@ -56,11 +56,11 @@ test('preserves all content, evidence previews, and configured destinations', as
 test('native section links update hashes and support direct loading and browser history', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const link of await page.locator('.section-menu a').all()) {
+  for (const link of await page.locator('.portfolio-menu .section-menu a').all()) {
     const href = await link.getAttribute('href');
-    await page.locator('.menu-toggle').click();
+    await page.locator('.portfolio-menu .menu-toggle').click();
     await link.click();
-    await expect(page.locator('.site-menu')).toHaveJSProperty('open', false);
+    await expect(page.locator('.portfolio-menu')).toHaveJSProperty('open', false);
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.locator(href)).toBeInViewport();
   }
@@ -176,19 +176,19 @@ test('mobile menu expands in flow, closes on Escape and navigation, and restores
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const toggle = page.locator('.menu-toggle');
+  const toggle = page.locator('.portfolio-menu .menu-toggle');
   const intro = page.locator('.hero');
   const before = await intro.boundingBox();
   await toggle.click();
-  await expect(page.locator('.site-menu')).toHaveJSProperty('open', true);
+  await expect(page.locator('.portfolio-menu')).toHaveJSProperty('open', true);
   expect((await intro.boundingBox()).y).toBeGreaterThan(before.y);
   await page.getByRole('link', { name: 'Highlights', exact: true }).focus();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
-  await expect(page.locator('.section-menu')).toBeHidden();
+  await expect(page.locator('.portfolio-menu .section-menu')).toBeHidden();
   await toggle.click();
-  await page.locator('.section-menu a[href="#academic-work"]').click();
-  await expect(page.locator('.site-menu')).toHaveJSProperty('open', false);
+  await page.locator('.portfolio-menu .section-menu a[href="#academic-work"]').click();
+  await expect(page.locator('.portfolio-menu')).toHaveJSProperty('open', false);
   await expect(page).toHaveURL(/#academic-work$/);
   await expect(page.locator('#academic-work h2')).toBeInViewport();
   const previousY = await page.evaluate(() => scrollY);
@@ -201,24 +201,27 @@ test('without JavaScript all content and native navigation remain available', as
   const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('.section-menu a[href="#academic-work"]')).toBeHidden();
+  await expect(page.locator('.portfolio-menu .section-menu a[href="#academic-work"]')).toBeHidden();
   await expect(page.getByRole('link', { name: 'M.S. in Computer Science at Georgia Tech' })).toBeVisible();
-  await page.locator('.menu-toggle').click();
-  await page.locator('.section-menu a[href="#academic-work"]').click();
+  await page.locator('.portfolio-menu .menu-toggle').click();
+  await page.locator('.portfolio-menu .section-menu a[href="#academic-work"]').click();
   await expect(page).toHaveURL(/#academic-work$/);
   await expect(page.locator('#academic-work h2')).toBeInViewport();
   await expect(page.locator('.project-card')).toHaveCount(24);
   await expect(page.locator('#background .education-card')).toHaveCount(2);
-  await page.locator('.section-menu a[href="#background"]').click();
+  await page.locator('.portfolio-menu .section-menu a[href="#background"]').click();
   await expect(page).toHaveURL(/#background$/);
   await expect(page.locator('#background h2')).toBeInViewport();
+  await page.locator('.omscs-menu .menu-toggle').click();
+  await page.locator('.omscs-menu a[href="./omscs/#cs-6601"]').click();
+  await expect(page).toHaveURL(/\/omscs\/#cs-6601$/);
   await page.goto('/omscs/');
   await expect(page.locator('#cs-7638 img[data-animation][src*=".webp"]')).toHaveCount(6);
   await expect(page.locator('#cs-7638 a[download]')).toHaveCount(6);
   await page.getByRole('link', { name: 'Warehouse Path Smoothing', exact: true }).click();
   await expect(page).toHaveURL(/\/omscs\/#path-smoothing$/);
   await expect(page.locator('#path-smoothing')).toBeInViewport();
-  await page.locator('.menu-toggle').click();
+  await page.locator('.portfolio-menu .menu-toggle').click();
   await page.getByRole('link', { name: 'Education', exact: true }).click();
   await expect(page).toHaveURL(/\/#background$/);
   await context.close();
@@ -284,8 +287,10 @@ test('CV additions preserve academic status, research limits, and compact profes
   const background = page.locator('#background');
   const graduate = background.locator('[aria-label="Georgia Tech graduate education"]');
   await expect(graduate).toContainText('August 2026–present · In progress');
-  await expect(graduate).toContainText('CS 7638: Robotics: AI Techniques — in progress');
-  await expect(graduate).toContainText('Bayesian filters, search, PID control, and SLAM');
+  await expect(graduate).toContainText('CS 7638: Robotics: AI Techniques · Fall 2026 · Completed with an A');
+  await expect(graduate.getByRole('link', { name: 'CS 7638: Robotics: AI Techniques' })).toHaveAttribute('href', './omscs/#cs-7638');
+  await expect(graduate).toContainText('CS 6601: Artificial Intelligence · Spring 2027 · Upcoming');
+  await expect(graduate).toContainText('CS 8001 ODT: Agentic AI for Digital Twins (seminar) · Spring 2027 · Upcoming');
   const undergraduate = background.locator('[aria-label="NIT Durgapur undergraduate education"]');
   await expect(undergraduate).toContainText('June 2018–May 2022');
   await expect(undergraduate).toContainText('9.31/10');
@@ -306,9 +311,12 @@ test('CV additions preserve academic status, research limits, and compact profes
   await expect(parallel).toContainText('four-state cart-pendulum benchmark');
   await expect(parallel).toContainText('measuring-stage controller remained future work');
   await expect(parallel).toContainText('Dr. N. C. Murmu');
+  const mechanalyzer = page.locator('[aria-label="MechAnalyzer mechanism simulation"]');
+  await expect(mechanalyzer).toContainText('parameterized involute tooth profiles');
+  await expect(mechanalyzer).toContainText('Involute Gear Meshing and Mechanism Explorer');
   const software = page.locator('#highlights');
-  await expect(software.locator('.role-progression')).toContainText('Senior Application Solution Developer, October 2025–present');
-  await expect(software.locator('[aria-label="Data and performance"] li')).toHaveCount(3);
+  await expect(software.locator('.role-progression')).toContainText('Senior Application Solution Developer (IC3), October 2025–present');
+  await expect(software.locator('[aria-label="Data and performance"] li')).toHaveCount(4);
   await expect(software.locator('[aria-label="Enterprise applications and AI"] li').last()).toHaveText('Also used agentic coding for selected cross-stack development.');
   for (const metric of ['9.5×', '110M+ events/day', '75%+', '97%', '23k+', '99%', '25+', '100k+ row', '63%']) {
     await expect(software).toContainText(metric);
@@ -386,7 +394,7 @@ test('contacts appear once in the introduction and the old contact anchor remain
   await expect(contacts.locator('a')).toHaveText(['Email ↗', 'LinkedIn ↗', 'GitHub ↗', 'ORCID ↗', 'View CV ↗']);
   await expect(page.locator('.hero-positions li > span, .hero-degree > span')).toHaveText([
     'Master of Science in Computer Science (Online) — Georgia Tech',
-    'Senior Application Developer IC3 — Oracle',
+    'Senior Application Solution Developer (IC3) — Oracle',
     'Bachelor of Technology in Mechanical Engineering — NIT Durgapur',
   ]);
   await expect(page.locator('.hero-degree').getByRole('link', { name: 'View robotics projects' })).toHaveAttribute('href', './omscs/');

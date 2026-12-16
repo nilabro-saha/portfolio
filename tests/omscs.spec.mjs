@@ -6,15 +6,15 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const toggle = page.locator('.menu-toggle');
+  const toggle = page.locator('.portfolio-menu .menu-toggle');
   const intro = page.locator('.hero');
   const top = (await intro.boundingBox()).y;
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.section-menu')).toBeVisible();
+  await expect(page.locator('.portfolio-menu .section-menu')).toBeVisible();
   expect((await intro.boundingBox()).y).toBe(top);
   await intro.getByRole('heading', { level: 1 }).click();
-  await expect(page.locator('.section-menu')).toBeHidden();
+  await expect(page.locator('.portfolio-menu .section-menu')).toBeHidden();
 
   const omscs = page.getByRole('link', { name: degreeTitle });
   await omscs.click();
@@ -40,6 +40,44 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await portfolio.click();
   await expect(page).toHaveURL(/\/$/);
   await expect(portfolio).toHaveAttribute('aria-current', 'page');
+});
+
+test('the MSCS section menu is available from both pages and jumps to each course', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const portfolioToggle = page.locator('.portfolio-menu summary');
+  const toggle = page.locator('.omscs-menu summary');
+  const menu = page.locator('.omscs-menu .section-menu');
+  const intro = page.locator('.hero');
+  const closedY = (await intro.boundingBox()).y;
+
+  await portfolioToggle.click();
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeVisible();
+  await expect(page.locator('.portfolio-menu .section-menu')).toBeHidden();
+  expect((await intro.boundingBox()).y).toBeGreaterThan(closedY);
+  const bounds = await menu.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await menu.getByRole('link', { name: /CS 8001 ODT/ }).click();
+  await expect(page).toHaveURL(/\/omscs\/#cs-8001-odt$/);
+  await expect(page.locator('#cs-8001-odt h2')).toBeInViewport();
+
+  for (const id of ['cs-6601', 'cs-7638']) {
+    await toggle.click();
+    await menu.locator(`a[href="#${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/omscs/#${id}$`));
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    await expect(menu).toBeHidden();
+  }
 });
 
 for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -83,8 +121,12 @@ for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/omscs/');
     await expect(page.getByRole('link', { name: degreeTitle })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#cs-7638 .section-index')).toHaveText('CS 7638 · Fall 2026 · Completed · Grade A (96.74%)');
+    await expect(page.locator('#cs-6601')).toContainText('CS 6601 · Spring 2027 · Upcoming');
+    await expect(page.locator('#cs-8001-odt')).toContainText('CS 8001 ODT · Spring 2027 · Upcoming seminar');
     const gallery = page.locator('#cs-7638 .course-gallery');
     const tabs = gallery.getByRole('tab');
+    await expect(tabs).toHaveCount(7);
     expect(await tabs.evaluateAll(items => items.map(item => item.getAttribute('aria-label') || item.textContent.trim()))).toEqual([
       'Hop Scotch', 'Solar System', 'Warehouse Path Search', 'Warehouse Path Smoothing', 'Drone PID Control',
       'Stochastic Warehouse Policy', 'Indiana Drones SLAM',
@@ -93,8 +135,8 @@ for (const width of [320, 390, 768, 1280]) {
     await expect(gallery.getByRole('tab', { selected: true })).toHaveAccessibleName('Hop Scotch');
     const strip = gallery.getByRole('tablist');
     expect(await strip.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(width <= 768);
-    await page.locator('.menu-toggle').click();
-    await expect(page.locator('.section-menu')).toBeVisible();
+    await page.locator('.portfolio-menu .menu-toggle').click();
+    await expect(page.locator('.portfolio-menu .section-menu')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

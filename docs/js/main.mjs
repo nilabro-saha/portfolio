@@ -1,5 +1,5 @@
 import { configureLinks } from './links.mjs';
-import { setupSiteMenu } from './site-menu.mjs';
+import { setupSiteMenu } from './site-menu.mjs?v=section-menus';
 import { preloadCourseAnimations } from './course-media.mjs';
 
 setupSiteMenu();

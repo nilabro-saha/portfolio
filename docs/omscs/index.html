@@ -11,12 +11,12 @@
   <link as="font" crossorigin href="../assets/fonts/PlayfairDisplayVariable-Latin.woff2" rel="preload" type="font/woff2"/>
   <link href="../css/tokens.css" rel="stylesheet"/>
   <link href="../css/base.css?v=playfair-sections-5" rel="stylesheet"/>
-  <link href="../css/layout.css?v=portfolio-nav-3" rel="stylesheet"/>
+  <link href="../css/layout.css?v=section-menus" rel="stylesheet"/>
   <link href="../css/page-transitions.css?v=3" rel="stylesheet"/>
   <script src="../js/page-transitions.js?v=3"></script>
   <link href="../css/components.css?v=four-highlights-9" rel="stylesheet"/>
   <link href="../css/omscs.css?v=gif-gallery" rel="stylesheet"/>
-  <script src="../js/main.mjs?v=preload-gifs" type="module"></script>
+  <script src="../js/main.mjs?v=section-menus" type="module"></script>
   <script src="../js/course-gallery.mjs?v=eager-gifs" type="module"></script>
 </head>
 <body id="top">
@@ -27,7 +27,7 @@
     </div>
     <nav aria-label="Main navigation" class="site-nav">
       <a class="portfolio-link" href="../">Portfolio</a>
-      <details class="site-menu">
+      <details class="site-menu portfolio-menu" name="site-sections">
         <summary aria-label="Portfolio sections" class="menu-toggle">
           <svg aria-hidden="true" class="icon"><use href="../assets/icons.svg#chevron-down"/></svg>
         </summary>
@@ -41,6 +41,16 @@
         </ul>
       </details>
       <a aria-current="page" class="omscs-link" href="./">M.S. in Computer Science at Georgia Tech</a>
+      <details class="site-menu omscs-menu" name="site-sections">
+        <summary aria-label="MSCS sections" class="menu-toggle">
+          <svg aria-hidden="true" class="icon"><use href="../assets/icons.svg#chevron-down"/></svg>
+        </summary>
+        <ul class="section-menu">
+          <li><a href="#cs-7638">CS 7638 · Robotics: AI Techniques</a></li>
+          <li><a href="#cs-6601">CS 6601 · Artificial Intelligence</a></li>
+          <li><a href="#cs-8001-odt">CS 8001 ODT · Agentic AI for Digital Twins</a></li>
+        </ul>
+      </details>
     </nav>
   </header>
 
@@ -52,9 +62,9 @@
 
     <section aria-labelledby="cs-7638-title" class="page-section course-section" id="cs-7638">
       <div class="section-heading">
-        <p class="section-index">CS 7638</p>
+        <p class="section-index">CS 7638 · Fall 2026 · Completed · Grade A (96.74%)</p>
         <h2 id="cs-7638-title">Robotics: AI Techniques</h2>
-        <p class="section-intro">Six projects in state estimation, planning, and control, captured in the course simulators.</p>
+        <p class="section-intro">Six projects in Bayesian filtering, search, PID control, and simultaneous localization and mapping (SLAM), captured in the course simulators.</p>
       </div>
 
       <div class="course-gallery" data-course-gallery>
@@ -177,6 +187,16 @@
           </div>
         </article>
       </div>
+    </section>
+    <section aria-labelledby="cs-6601-title" class="page-section course-section" id="cs-6601">
+      <p class="section-index">CS 6601 · Spring 2027 · Upcoming</p>
+      <h2 id="cs-6601-title">Artificial Intelligence</h2>
+      <p class="section-intro">Topics include search and optimization, probabilistic reasoning, and classical machine learning.</p>
+    </section>
+    <section aria-labelledby="cs-8001-odt-title" class="page-section course-section" id="cs-8001-odt">
+      <p class="section-index">CS 8001 ODT · Spring 2027 · Upcoming seminar</p>
+      <h2 id="cs-8001-odt-title">Agentic AI for Digital Twins: Agents that Reason with Physics Simulators</h2>
+      <p class="section-intro">The seminar explores how language-model agents use physics simulators to reason about dynamic systems.</p>
     </section>
   </main>
 

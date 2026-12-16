@@ -13,11 +13,11 @@
   <link as="font" crossorigin="" href="./assets/fonts/PlayfairDisplayVariable-Latin.woff2" rel="preload" type="font/woff2"/>
   <link href="./css/tokens.css" rel="stylesheet"/>
   <link href="./css/base.css?v=playfair-sections-5" rel="stylesheet"/>
-  <link href="./css/layout.css?v=portfolio-nav-3" rel="stylesheet"/>
+  <link href="./css/layout.css?v=section-menus" rel="stylesheet"/>
   <link href="./css/page-transitions.css?v=3" rel="stylesheet"/>
   <script src="./js/page-transitions.js?v=3"></script>
   <link href="./css/components.css?v=coursework-simulator" rel="stylesheet"/>
-  <script src="./js/main.mjs?v=preload-gifs" type="module">
+  <script src="./js/main.mjs?v=section-menus" type="module">
   </script>
  </head>
  <body id="top">
@@ -30,7 +30,7 @@
    </div>
    <nav aria-label="Main navigation" class="site-nav">
     <a aria-current="page" class="portfolio-link" href="./">Portfolio</a>
-    <details class="site-menu">
+    <details class="site-menu portfolio-menu" name="site-sections">
      <summary aria-label="Portfolio sections" class="menu-toggle">
       <svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#chevron-down"/></svg>
      </summary>
@@ -44,6 +44,16 @@
      </ul>
     </details>
     <a class="omscs-link" href="./omscs/">M.S. in Computer Science at Georgia Tech</a>
+    <details class="site-menu omscs-menu" name="site-sections">
+     <summary aria-label="MSCS sections" class="menu-toggle">
+      <svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#chevron-down"/></svg>
+     </summary>
+     <ul class="section-menu">
+      <li><a href="./omscs/#cs-7638">CS 7638 · Robotics: AI Techniques</a></li>
+      <li><a href="./omscs/#cs-6601">CS 6601 · Artificial Intelligence</a></li>
+      <li><a href="./omscs/#cs-8001-odt">CS 8001 ODT · Agentic AI for Digital Twins</a></li>
+     </ul>
+    </details>
    </nav>
   </header>
   <main id="main">
@@ -108,7 +118,7 @@
        <a href="./omscs/">View robotics projects <span aria-hidden="true" class="directional-arrow">↗</span></a>
       </div>
      </li>
-     <li><img class="position-logo" src="./assets/platform-icons/oracle.png" width="14" height="14" alt="" aria-hidden="true" decoding="async"/><span>Senior Application Developer IC3 — Oracle</span></li>
+     <li><img class="position-logo" src="./assets/platform-icons/oracle.png" width="14" height="14" alt="" aria-hidden="true" decoding="async"/><span>Senior Application Solution Developer (IC3) — Oracle</span></li>
      <li><img class="position-logo" src="./assets/education/nit-durgapur.png" width="14" height="14" alt="" aria-hidden="true" decoding="async"/><span>Bachelor of Technology in Mechanical Engineering — NIT Durgapur</span></li>
     </ul>
    </div>
@@ -161,7 +171,7 @@
         <h3>Academics &amp; leadership.</h3>
         <ul class="editorial-list">
          <li>NIT Durgapur B.Tech. Mechanical: <strong>9.31/10</strong>, First Class with Distinction; <strong>2nd of 149</strong>.</li>
-         <li>Georgia Tech online M.S. CS: Computational Perception &amp; Robotics — <strong>in progress</strong>.</li>
+         <li>Georgia Tech M.S. CS in progress. <a href="./omscs/#cs-7638">CS 7638 Robotics</a> completed with an <strong>A</strong> in Fall 2026. CS 6601 and CS 8001 ODT are scheduled for Spring 2027.</li>
          <li><strong>Two-time OPJEMS scholar</strong> (2019, 2020).</li>
          <li><strong><abbr title="Mechanical Engineering Students’ Association">MESA</abbr> President</strong>, May 2021–May 2022: technical seminars and academic/industry engagement.</li>
         </ul>
@@ -172,7 +182,8 @@
         <span class="kicker">Systems</span>
         <h3>Data &amp; performance.</h3>
         <ul class="editorial-list">
-         <li>GoldenGate-to-Kafka: <strong>9.5×</strong> ingestion; <strong>110M+ events/day</strong>; <strong>75%+</strong> less data volume.</li>
+         <li><strong>9.5×</strong> higher GoldenGate-to-Kafka ingestion throughput after rewriting the Java adapter for concurrent processing.</li>
+         <li>Scaled the data pipeline to <strong>110M+ events/day</strong> and reduced data volume by <strong>75%+</strong>.</li>
          <li><strong>97%</strong> lower REST API P95 latency via profiling and connection-pool tuning.</li>
          <li>Pagination stabilized <strong>100k+ row</strong> jobs; batched fetches cut queue drain time <strong>63%</strong>.</li>
         </ul>
@@ -191,7 +202,7 @@
        </div>
       </article>
      </div>
-     <p class="role-progression">Oracle · Applications Engineer, July 2022–October 2025; Senior Application Solution Developer, October 2025–present.</p>
+     <p class="role-progression">Oracle · Applications Engineer, July 2022–October 2025; Senior Application Solution Developer (IC3), October 2025–present.</p>
     </div>
    </section>
    <section aria-labelledby="academic-work-title" class="page-section" id="academic-work">
@@ -267,7 +278,7 @@
          Mechanisms, made interactive
         </h3>
         <p>
-         Extended MechAnalyzer with 11 interactive 3D models, including gear trains, straight-line mechanisms, and six- and eight-bar linkages. Added modules for involute gear meshing and the history of mechanism theory.
+         Extended MechAnalyzer with 11 interactive 3D models, including gear trains, straight-line mechanisms, and six- and eight-bar linkages. Added parameterized involute tooth profiles to existing gear trains and built the Involute Gear Meshing and Mechanism Explorer modules.
         </p>
         <p class="card-detail">
          C# · OpenGL · Coupler curves · Kinematic analysis
@@ -302,7 +313,7 @@
          Parallel-kinematic system modelling
         </h3>
         <p>
-         Derived a six-state, two-input model of an ultra-precision coordinate measuring stage and evaluated four vertical/lateral loading cases. Separately designed an LQR controller for a four-state cart-pendulum benchmark and explored Adams–Simulink co-simulation; the measuring-stage controller remained future work.
+         Derived a six-state, two-input model of an ultra-precision coordinate measuring stage and evaluated four vertical and lateral loading cases. Established an MSC Adams–MATLAB/Simulink workflow for a four-state cart-pendulum benchmark using an LQR controller and linear and nonlinear plant models. The measuring-stage controller remained future work.
         </p>
         <p class="card-detail">
          140–170 N vertical / 0–20 N lateral loads · MATLAB/Simulink · MSC Adams
@@ -514,7 +525,13 @@
          Specialization: Computational Perception and Robotics.
         </p>
         <p>
-         Current course: CS 7638: Robotics: AI Techniques — in progress. Topics include Bayesian filters, search, PID control, and SLAM.
+         <a href="./omscs/#cs-7638">CS 7638: Robotics: AI Techniques</a> · Fall 2026 · Completed with an A
+        </p>
+        <p>
+         CS 6601: Artificial Intelligence · Spring 2027 · Upcoming
+        </p>
+        <p>
+         CS 8001 ODT: Agentic AI for Digital Twins (seminar) · Spring 2027 · Upcoming
         </p>
        </div>
       </article>
