@@ -14,5 +14,6 @@
   "exoskeleton-code": "https://github.com/nilabro-saha/hand-exoskeleton",
   "parallel-kinematic-code": "https://github.com/nilabro-saha/parallel-kinematic-cosimulation",
   "opjems-proposals": "https://zenodo.org/search?q=NilsahaOPJEMSProposal&l=list&p=1&s=10&sort=bestmatch",
-  "contact-github": "https://github.com/nilabro-saha"
+  "contact-github": "https://github.com/nilabro-saha",
+  "goatcounter-endpoint": "https://nilabro-saha.goatcounter.com/count"
 }

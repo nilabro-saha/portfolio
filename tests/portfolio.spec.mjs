@@ -73,6 +73,41 @@ test('native section links update hashes and support direct loading and browser 
   await expect(page.locator('.site-header')).toBeInViewport();
 });
 
+test('GoatCounter loads on both published pages only when configured', async ({ page, context, baseURL }) => {
+  const endpoint = 'https://portfolio-test.goatcounter.com/count';
+  let configuredEndpoint = null;
+  await page.route('https://nilabro-saha.github.io/portfolio/**', async route => {
+    const url = new URL(route.request().url());
+    url.pathname = url.pathname.replace('/portfolio/', '/');
+    const response = await context.request.get(new URL(url.pathname + url.search, baseURL).href);
+    await route.fulfill({ response });
+  });
+  await page.route('**/config.json', route => route.fulfill({
+    json: { 'goatcounter-endpoint': configuredEndpoint },
+  }));
+  await page.route('https://gc.zgo.at/count.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'window.testAnalyticsEndpoint = document.currentScript.dataset.goatcounter;',
+  }));
+
+  const script = page.locator('script[data-goatcounter]');
+  const gifs = page.locator('link[rel="preload"][href*="-replay.gif"]');
+  await page.goto('https://nilabro-saha.github.io/portfolio/');
+  await expect(gifs).toHaveCount(6);
+  await expect(script).toHaveCount(0);
+
+  configuredEndpoint = endpoint;
+  await page.goto('/');
+  await expect(gifs).toHaveCount(6);
+  await expect(script).toHaveCount(0);
+
+  for (const path of ['', 'omscs/']) {
+    await page.goto(`https://nilabro-saha.github.io/portfolio/${path}`);
+    await expect(script).toHaveAttribute('data-goatcounter', endpoint);
+    await expect.poll(() => page.evaluate(() => window.testAnalyticsEndpoint)).toBe(endpoint);
+  }
+});
+
 test('each section has a working permalink and clipboard button', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
