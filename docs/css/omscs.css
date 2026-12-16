@@ -13,7 +13,7 @@
 .gallery-panel[role="tabpanel"] { border-top: 0; }
 .course-image { display: block; width: 100%; height: auto; max-height: 62vh; aspect-ratio: 36 / 25; object-fit: contain; background: var(--ink); }
 .gallery-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: start; padding: 16px 20px; }
-.gallery-caption h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
+.gallery-caption h3 { min-width: 0; margin: 0; font-size: 1.12rem; color: var(--ink); }
 .gallery-caption p { grid-column: 1; margin: 5px 0 0; color: var(--ink-muted); font-size: .88rem; }
 .course-media-link { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 44px; color: var(--vermilion-dark); font-size: .82rem; font-weight: 650; }
 .course-media-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

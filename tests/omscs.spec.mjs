@@ -246,6 +246,44 @@ test('reduced motion loads a still and allows the viewer to start and stop anima
   await expect(image).toHaveAttribute('src', /solar-system\.webp/);
 });
 
+test('each gallery project has a shareable link that opens its demo', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/omscs/?preview=links`);
+  const gallery = page.locator('.course-gallery');
+  const tabs = gallery.getByRole('tab');
+  const projectTitles = [
+    'Hop Scotch (Kalman Filter)',
+    'Solar System (Particle Filter)',
+    'Warehouse Path Search (A-star)',
+    'Warehouse Path Smoothing (Gradient Descent)',
+    'Drone PID Control',
+    'Warehouse Policy Search (Stochastic Motion and Bellman Value Iteration)',
+    'Indiana Drones (Online Graph SLAM with Landmarks)',
+  ];
+  await expect(tabs).toHaveText([
+    'Hop Scotch', 'Solar System', 'Path Search', 'Path Smoothing', 'Drone PID', 'Warehouse Policy', 'Indiana Drones',
+  ]);
+  for (const [index, tab] of (await tabs.all()).entries()) {
+    const href = await tab.getAttribute('href');
+    await tab.click();
+    const heading = gallery.getByRole('tabpanel').locator('.section-heading-line');
+    const link = heading.getByRole('heading').getByRole('link');
+    await expect(link).toHaveText(projectTitles[index]);
+    await expect(link).toHaveAttribute('href', href);
+    await heading.getByRole('button', { name: /^Copy link to / }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/omscs/${href}`, page.url()).href);
+    await expect(heading.getByRole('status')).toHaveText('Link copied');
+  }
+
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto(copied);
+  await expect(tabs.filter({ hasText: 'Indiana Drones' })).toHaveAttribute('aria-selected', 'true');
+  await page.evaluate(() => { location.hash = 'path-smoothing'; });
+  await expect(tabs.filter({ hasText: 'Path Smoothing' })).toHaveAttribute('aria-selected', 'true');
+  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Warehouse Path Smoothing');
+});
+
 test('GIFs load, MP4s download, and the smoothing image opens under a repository path', async ({ page }) => {
   await page.context().route('**/portfolio-preview/**', route => {
     const url = new URL(route.request().url());
@@ -272,7 +310,7 @@ test('GIFs load, MP4s download, and the smoothing image opens under a repository
   for (const preview of await previews.all()) {
     const panel = preview.locator('..');
     const panelId = await panel.getAttribute('id');
-    const tab = gallery.locator(`a[href="#${panelId}"]`);
+    const tab = gallery.locator(`.gallery-thumb[href="#${panelId}"]`);
     await tab.click();
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await expect(preview).toBeVisible();
@@ -311,7 +349,7 @@ test('GIFs load, MP4s download, and the smoothing image opens under a repository
   for (const preview of await previews.all()) {
     const panel = preview.locator('..');
     const panelId = await panel.getAttribute('id');
-    await gallery.locator(`a[href="#${panelId}"]`).click();
+    await gallery.locator(`.gallery-thumb[href="#${panelId}"]`).click();
     const replay = panel.getByRole('link', { name: /^Download MP4/ });
     const [download] = await Promise.all([page.waitForEvent('download'), replay.click()]);
     const animationUrl = new URL(await preview.getAttribute('data-animation'), page.url());

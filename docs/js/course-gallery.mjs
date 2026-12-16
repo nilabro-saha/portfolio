@@ -78,6 +78,13 @@ for (const gallery of document.querySelectorAll('[data-course-gallery]')) {
 
   select(items.find(({ tab }) => tab.hash === location.hash) ?? items[0]);
   if (!reducedMotion.matches) setPlaying(selected, true);
+  window.addEventListener('hashchange', () => {
+    const item = items.find(({ tab }) => tab.hash === location.hash);
+    if (!item || item === selected) return;
+    select(item);
+    item.panel.scrollIntoView();
+    if (!reducedMotion.matches) setPlaying(item, true);
+  });
   reducedMotion.addEventListener('change', event => {
     if (event.matches) setPlaying(selected, false);
   });

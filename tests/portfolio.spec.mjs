@@ -82,7 +82,7 @@ test('each section has a working permalink and clipboard button', async ({ page,
   ]) {
     await page.goto(`${path}?preview=links`);
     await expect(page.locator('.hero h1 a, .hero .section-copy-button')).toHaveCount(0);
-    const headings = page.locator('.section-heading-line');
+    const headings = page.locator('.section-heading-line:has(h2)');
     await expect(headings).toHaveCount(anchors.length);
     for (const [index, heading] of (await headings.all()).entries()) {
       const id = anchors[index];
@@ -247,7 +247,7 @@ test('without JavaScript all content and native navigation remain available', as
   await page.goto('/omscs/');
   await expect(page.locator('#cs-7638 img[data-animation][src*=".webp"]')).toHaveCount(6);
   await expect(page.locator('#cs-7638 a[download]')).toHaveCount(6);
-  await page.getByRole('link', { name: 'Warehouse Path Smoothing', exact: true }).click();
+  await page.locator('.gallery-strip').getByRole('link', { name: 'Warehouse Path Smoothing', exact: true }).click();
   await expect(page).toHaveURL(/\/omscs\/#path-smoothing$/);
   await expect(page.locator('#path-smoothing')).toBeInViewport();
   await page.locator('.portfolio-menu .menu-toggle').click();
