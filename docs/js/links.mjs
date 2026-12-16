@@ -12,6 +12,7 @@ function safeUrl(value) {
 
 export async function configureLinks() {
   const anchors = [...document.querySelectorAll('[data-link-key]')];
+  if (anchors.length === 0) return;
   let config;
   try {
     const response = await fetch(new URL('../config.json', import.meta.url), { cache: 'no-store' });

@@ -1,0 +1,25 @@
+.omscs-intro { padding-block: 34px 28px; }
+.omscs-intro h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); }
+.course-section { padding-top: 28px; }
+.course-section .section-heading { margin-bottom: 18px; }
+.course-gallery { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.gallery-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px; overflow-x: auto; padding: 10px; border-bottom: 1px solid var(--line); background: var(--ivory); scrollbar-width: thin; }
+.gallery-thumb { display: grid; align-content: start; gap: 5px; padding: 4px 4px 5px; border: 2px solid transparent; border-radius: 5px; color: var(--ink); font-size: .74rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; scroll-margin-inline: 8px; }
+.gallery-thumb img { width: 100%; height: 54px; border-radius: 2px; object-fit: cover; }
+.gallery-thumb:hover { background: var(--paper); }
+.gallery-thumb[aria-selected="true"] { border-color: var(--vermilion-dark); background: var(--paper); color: var(--vermilion-dark); }
+.gallery-thumb:focus-visible, .gallery-panel:focus-visible { outline-offset: -3px; }
+.gallery-panel + .gallery-panel { border-top: 1px solid var(--line); }
+.gallery-panel[role="tabpanel"] { border-top: 0; }
+.course-video, .course-image { display: block; width: 100%; height: auto; max-height: 62vh; aspect-ratio: 36 / 25; object-fit: contain; background: var(--ink); }
+.gallery-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: start; padding: 16px 20px; }
+.gallery-caption h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
+.gallery-caption p { grid-column: 1; margin: 5px 0 0; color: var(--ink-muted); font-size: .88rem; }
+.course-media-link { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 44px; color: var(--vermilion-dark); font-size: .82rem; font-weight: 650; }
+
+@media (max-width: 700px) {
+  .omscs-intro { padding-block: 24px 20px; }
+  .course-section { padding-top: 22px; }
+  .gallery-caption { grid-template-columns: minmax(0, 1fr); padding: 12px 14px 8px; }
+  .course-media-link { grid-column: 1; grid-row: auto; justify-self: start; }
+}

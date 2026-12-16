@@ -13,7 +13,7 @@
   <link as="font" crossorigin="" href="./assets/fonts/PlayfairDisplayVariable-Latin.woff2" rel="preload" type="font/woff2"/>
   <link href="./css/tokens.css" rel="stylesheet"/>
   <link href="./css/base.css?v=playfair-sections-5" rel="stylesheet"/>
-  <link href="./css/layout.css?v=hero-spacing-6" rel="stylesheet"/>
+  <link href="./css/layout.css?v=portfolio-nav-2" rel="stylesheet"/>
   <link href="./css/components.css?v=four-highlights-9" rel="stylesheet"/>
   <script src="./js/main.mjs" type="module">
   </script>
@@ -26,35 +26,22 @@
    <div class="identity">
     <a class="name" href="#top">Nilabro Saha.</a>
    </div>
-   <button aria-controls="site-menu" aria-expanded="false" aria-label="Open navigation" class="menu-toggle" type="button">
-    <svg aria-hidden="true" class="icon icon-menu">
-     <use href="./assets/icons.svg#menu">
-     </use>
-    </svg>
-    <svg aria-hidden="true" class="icon icon-close">
-     <use href="./assets/icons.svg#x">
-     </use>
-    </svg>
-   </button>
-   <nav aria-label="Page sections" class="site-nav" id="site-menu">
-    <a href="#highlights">
-     Highlights
-    </a>
-    <a href="#academic-work">
-     Academic work
-    </a>
-    <a href="#publications">
-     Publications
-    </a>
-    <a href="#background">
-     Education
-    </a>
-    <a href="#academic-achievements">
-     Academic achievements
-    </a>
-    <a href="#professional-achievements">
-     Professional achievements
-    </a>
+   <nav aria-label="Main navigation" class="site-nav">
+    <a aria-current="page" class="portfolio-link" href="./">Portfolio</a>
+    <details class="site-menu">
+     <summary aria-label="Portfolio sections" class="menu-toggle">
+      <svg aria-hidden="true" class="icon"><use href="./assets/icons.svg#chevron-down"/></svg>
+     </summary>
+     <ul class="section-menu">
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#academic-work">Academic work</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#background">Education</a></li>
+      <li><a href="#academic-achievements">Academic achievements</a></li>
+      <li><a href="#professional-achievements">Professional achievements</a></li>
+     </ul>
+    </details>
+    <a class="omscs-link" href="./omscs/">GATech - OMSCS</a>
    </nav>
   </header>
   <main id="main">

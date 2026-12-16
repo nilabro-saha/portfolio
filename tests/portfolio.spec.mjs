@@ -10,10 +10,14 @@ const sectionCounts = {
 };
 
 async function loadPreviews(page) {
-  await page.locator('img').evaluateAll(images => Promise.all(images.map(image => {
-    image.loading = 'eager';
-    return image.decode();
-  })));
+  const previews = page.locator('img');
+  await previews.evaluateAll(images => {
+    for (const image of images) image.loading = 'eager';
+  });
+  await expect.poll(() => previews.evaluateAll(images => images
+    .filter(image => !image.complete || !image.naturalWidth)
+    .map(image => image.currentSrc || image.src))).toEqual([]);
+  await previews.evaluateAll(images => Promise.all(images.map(image => image.decode())));
 }
 
 test('preserves all content, evidence previews, and configured destinations', async ({ page }) => {
@@ -52,9 +56,11 @@ test('preserves all content, evidence previews, and configured destinations', as
 test('native section links update hashes and support direct loading and browser history', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const link of await page.locator('.site-nav a').all()) {
+  for (const link of await page.locator('.section-menu a').all()) {
     const href = await link.getAttribute('href');
+    await page.locator('.menu-toggle').click();
     await link.click();
+    await expect(page.locator('.site-menu')).toHaveJSProperty('open', false);
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.locator(href)).toBeInViewport();
   }
@@ -174,14 +180,15 @@ test('mobile menu expands in flow, closes on Escape and navigation, and restores
   const intro = page.locator('.hero');
   const before = await intro.boundingBox();
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.site-menu')).toHaveJSProperty('open', true);
   expect((await intro.boundingBox()).y).toBeGreaterThan(before.y);
+  await page.getByRole('link', { name: 'Highlights', exact: true }).focus();
   await page.keyboard.press('Escape');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.site-nav')).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('.section-menu')).toBeHidden();
   await toggle.click();
-  await page.locator('.site-nav a[href="#academic-work"]').click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('.section-menu a[href="#academic-work"]').click();
+  await expect(page.locator('.site-menu')).toHaveJSProperty('open', false);
   await expect(page).toHaveURL(/#academic-work$/);
   await expect(page.locator('#academic-work h2')).toBeInViewport();
   const previousY = await page.evaluate(() => scrollY);
@@ -194,16 +201,25 @@ test('without JavaScript all content and native navigation remain available', as
   const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('.site-nav a[href="#academic-work"]')).toBeVisible();
-  await expect(page.locator('.menu-toggle')).toBeHidden();
-  await page.locator('.site-nav a[href="#academic-work"]').click();
+  await expect(page.locator('.section-menu a[href="#academic-work"]')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'GATech - OMSCS' })).toBeVisible();
+  await page.locator('.menu-toggle').click();
+  await page.locator('.section-menu a[href="#academic-work"]').click();
   await expect(page).toHaveURL(/#academic-work$/);
   await expect(page.locator('#academic-work h2')).toBeInViewport();
   await expect(page.locator('.project-card')).toHaveCount(24);
   await expect(page.locator('#background .education-card')).toHaveCount(2);
-  await page.locator('.site-nav a[href="#background"]').click();
+  await page.locator('.section-menu a[href="#background"]').click();
   await expect(page).toHaveURL(/#background$/);
   await expect(page.locator('#background h2')).toBeInViewport();
+  await page.goto('/omscs/');
+  await expect(page.locator('#cs-7638 video')).toHaveCount(6);
+  await page.getByRole('link', { name: 'Warehouse Path Smoothing', exact: true }).click();
+  await expect(page).toHaveURL(/\/omscs\/#path-smoothing$/);
+  await expect(page.locator('#path-smoothing')).toBeInViewport();
+  await page.locator('.menu-toggle').click();
+  await page.getByRole('link', { name: 'Education', exact: true }).click();
+  await expect(page).toHaveURL(/\/#background$/);
   await context.close();
 });
 
@@ -365,7 +381,7 @@ test('contacts appear once in the introduction and the old contact anchor remain
     ['h1', 'Playfair Display'], ['h2', 'Playfair Display'], ['h3', 'Exo 2'],
     ['.hero-positions li span', 'Exo 2'],
     ['.lede', 'Exo 2'], ['.eyebrow', 'Exo 2'], ['.identity .name', 'Exo 2'],
-    ['.site-nav a', 'Exo 2'], ['.card-copy p', 'Exo 2'],
+    ['.omscs-link', 'Exo 2'], ['.card-copy p', 'Exo 2'],
     ['.external-arrow', 'Inter'], ['.directional-arrow', 'Inter'],
   ]) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });

@@ -1,0 +1,155 @@
+import { test, expect } from '@playwright/test';
+
+test('the desktop menu opens by keyboard, dismisses outside, and links between pages', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const toggle = page.locator('.menu-toggle');
+  const intro = page.locator('.hero');
+  const top = (await intro.boundingBox()).y;
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.section-menu')).toBeVisible();
+  expect((await intro.boundingBox()).y).toBe(top);
+  await intro.getByRole('heading', { level: 1 }).click();
+  await expect(page.locator('.section-menu')).toBeHidden();
+
+  const omscs = page.getByRole('link', { name: 'GATech - OMSCS' });
+  await omscs.click();
+  await expect(page).toHaveURL(/\/omscs\/$/);
+  await expect(omscs).toHaveAttribute('aria-current', 'page');
+  await page.goto('/omscs/#cs-7638');
+  await expect(page.getByRole('heading', { name: 'Robotics: AI Techniques' })).toBeInViewport();
+  await toggle.click();
+  await page.getByRole('link', { name: 'Publications', exact: true }).click();
+  await expect(page).toHaveURL(/\/#publications$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/omscs\/#cs-7638$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/#publications$/);
+  const portfolio = page.getByRole('link', { name: 'Portfolio', exact: true });
+  await portfolio.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(intro).toBeInViewport();
+  await omscs.click();
+  await portfolio.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(portfolio).toHaveAttribute('aria-current', 'page');
+});
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`the course gallery and header fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/omscs/');
+    await expect(page.getByRole('link', { name: 'GATech - OMSCS' })).toBeInViewport();
+    const gallery = page.locator('#cs-7638 .course-gallery');
+    const tabs = gallery.getByRole('tab');
+    expect(await tabs.evaluateAll(items => items.map(item => item.getAttribute('aria-label') || item.textContent.trim()))).toEqual([
+      'Hop Scotch', 'Solar System', 'Warehouse Path Search', 'Warehouse Path Smoothing', 'Drone PID Control',
+      'Stochastic Warehouse Policy', 'Indiana Drones SLAM',
+    ]);
+    await expect(gallery.getByRole('tabpanel')).toHaveCount(1);
+    await expect(gallery.getByRole('tab', { selected: true })).toHaveAccessibleName('Hop Scotch');
+    const strip = gallery.getByRole('tablist');
+    expect(await strip.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(width <= 768);
+    await page.locator('.menu-toggle').click();
+    await expect(page.locator('.section-menu')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('keyboard navigation stays paused until a thumbnail is activated', async ({ page }) => {
+  await page.goto('/omscs/');
+  const gallery = page.locator('.course-gallery');
+  const activeVideo = gallery.getByRole('tabpanel').locator('video');
+  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await gallery.getByRole('tab', { name: 'Hop Scotch', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(gallery.getByRole('tab', { selected: true })).toBeFocused();
+  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Solar System');
+  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await page.keyboard.press('Enter');
+  await expect(activeVideo).toHaveJSProperty('paused', false);
+  await page.keyboard.press('End');
+  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Indiana Drones SLAM');
+  await expect(gallery.locator('#solar-system video')).toHaveJSProperty('paused', true);
+  await expect(activeVideo).toHaveJSProperty('paused', true);
+  await page.keyboard.press('Space');
+  await expect(activeVideo).toHaveJSProperty('paused', false);
+  await page.keyboard.press('Home');
+  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Hop Scotch');
+  await expect(activeVideo).toHaveJSProperty('paused', true);
+});
+
+test('reduced motion keeps thumbnail selections paused with native playback available', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/omscs/');
+  await page.getByRole('tab', { name: 'Solar System', exact: true }).click();
+  const video = page.getByRole('tabpanel').locator('video');
+  await expect(video).toHaveJSProperty('paused', true);
+  await expect(video).toHaveJSProperty('controls', true);
+});
+
+test('all replays play and the smoothing image opens under a repository path', async ({ page }) => {
+  await page.context().route('**/portfolio-preview/**', route => {
+    const url = new URL(route.request().url());
+    url.pathname = url.pathname.replace('/portfolio-preview/', '/');
+    return route.continue({ url: url.href });
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/portfolio-preview/');
+  await page.getByRole('link', { name: 'GATech - OMSCS' }).click();
+  await expect(page).toHaveURL(/\/portfolio-preview\/omscs\/$/);
+
+  const gallery = page.locator('#cs-7638 .course-gallery');
+  const thumbnails = gallery.getByRole('tablist').locator('img');
+  await expect(thumbnails).toHaveCount(7);
+  for (const thumbnail of await thumbnails.all()) {
+    expect(await thumbnail.evaluate(async image => {
+      await image.decode();
+      return image.naturalWidth;
+    })).toBe(224);
+  }
+  const videos = gallery.locator('video');
+  await expect(videos).toHaveCount(6);
+  for (const video of await videos.all()) {
+    const panelId = await video.locator('..').getAttribute('id');
+    const tab = gallery.locator(`a[href="#${panelId}"]`);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute('preload', 'none');
+    await expect(video).toHaveJSProperty('controls', true);
+    await expect(video).toHaveJSProperty('paused', false);
+    await expect(video).toHaveJSProperty('muted', true);
+    await expect(video).toHaveJSProperty('videoWidth', 1440);
+    const media = await video.evaluate(async element => {
+      const poster = new Image();
+      poster.src = element.poster;
+      await poster.decode();
+      return { source: element.currentSrc, width: element.videoWidth, height: element.videoHeight, duration: element.duration };
+    });
+    expect(media.source).toContain('/portfolio-preview/assets/cs7638/');
+    expect([media.width, media.height]).toEqual([1440, 1000]);
+    expect(media.duration).toBeGreaterThan(0);
+    const replay = video.locator('..').getByRole('link', { name: /^Open replay/ });
+    expect(new URL(await replay.getAttribute('href'), page.url()).href).toBe(media.source);
+  }
+
+  await gallery.getByRole('tab', { name: 'Warehouse Path Smoothing', exact: true }).click();
+  await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Warehouse Path Smoothing');
+  await expect(videos.last()).toHaveJSProperty('paused', true);
+  const smoothing = gallery.getByRole('link', { name: /^View full-size image for Warehouse Path Smoothing/ });
+  await expect(smoothing).toHaveAttribute('target', '_blank');
+  const image = gallery.getByRole('tabpanel').getByRole('img');
+  expect(await image.evaluate(async element => {
+    await element.decode();
+    return [element.naturalWidth, element.naturalHeight];
+  })).toEqual([1440, 1000]);
+  expect(await smoothing.getAttribute('href')).toBe(await image.getAttribute('src'));
+  const [fullSize] = await Promise.all([page.waitForEvent('popup'), smoothing.click()]);
+  await expect(fullSize).toHaveURL(/\/portfolio-preview\/assets\/cs7638\/warehouse-path-smoothing\.webp$/);
+  await expect(fullSize.locator('img')).toHaveJSProperty('naturalWidth', 1440);
+  expect(errors).toEqual([]);
+});
