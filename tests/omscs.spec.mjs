@@ -44,33 +44,36 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
 for (const reducedMotion of ['no-preference', 'reduce']) {
   test(`cross-page slides respect ${reducedMotion} motion preference`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
-    const slides = [];
-    await page.exposeFunction('recordPageSlide', slide => slides.push(slide));
     await page.addInitScript(() => {
       document.addEventListener('animationstart', event => {
-        if (event.target !== document.body || !event.animationName.startsWith('page-slide-')) return;
-        window.recordPageSlide({
+        if (event.target.id !== 'main' || !event.animationName.startsWith('page-slide-')) return;
+        const slides = JSON.parse(sessionStorage.getItem('test-page-slides') ?? '[]');
+        slides.push({
           name: event.animationName,
           offset: getComputedStyle(document.documentElement).getPropertyValue('--page-slide-offset').trim(),
+          header: getComputedStyle(document.querySelector('.site-header')).animationName,
+          body: getComputedStyle(document.body).animationName,
+          footer: getComputedStyle(document.querySelector('.site-footer')).animationName,
         });
+        sessionStorage.setItem('test-page-slides', JSON.stringify(slides));
       });
     });
+    const recordedSlides = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('test-page-slides') ?? '[]'));
+    const expected = reducedMotion === 'reduce' ? [] : [
+      { name: 'page-slide-out', offset: '-28vw', header: 'none', body: 'none', footer: 'page-slide-out' },
+      { name: 'page-slide-in', offset: '28vw', header: 'none', body: 'none', footer: 'page-slide-in' },
+      { name: 'page-slide-out', offset: '28vw', header: 'none', body: 'none', footer: 'page-slide-out' },
+      { name: 'page-slide-in', offset: '-28vw', header: 'none', body: 'none', footer: 'page-slide-in' },
+    ];
     await page.goto('/');
-    expect(slides).toEqual([]);
+    expect(await recordedSlides()).toEqual([]);
     await page.getByRole('link', { name: degreeTitle }).click();
     await expect(page).toHaveURL(/\/omscs\/$/);
+    await expect.poll(recordedSlides).toEqual(expected.slice(0, 2));
+    await expect(page.locator('html.page-slide-in')).toHaveCount(0);
     await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    if (reducedMotion === 'reduce') {
-      expect(slides).toEqual([]);
-    } else {
-      await expect.poll(() => slides).toEqual([
-        { name: 'page-slide-out', offset: '-28vw' },
-        { name: 'page-slide-in', offset: '28vw' },
-        { name: 'page-slide-out', offset: '28vw' },
-        { name: 'page-slide-in', offset: '-28vw' },
-      ]);
-    }
+    await expect.poll(recordedSlides).toEqual(expected);
   });
 }
 

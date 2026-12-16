@@ -17,7 +17,7 @@
   }
 
   document.addEventListener('animationend', event => {
-    if (event.target !== document.body) return;
+    if (event.target.id !== 'main') return;
     if (event.animationName === 'page-slide-in') root.classList.remove('page-slide-in');
     if (event.animationName === 'page-slide-out') finishNavigation?.();
   });

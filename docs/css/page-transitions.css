@@ -9,11 +9,11 @@
 
   :root.page-slide-in, :root.page-slide-out { overflow-x: clip; }
 
-  :root.page-slide-out body {
+  :root.page-slide-out :is(#main, .site-footer) {
     animation: page-slide-out 180ms ease-in both;
   }
 
-  :root.page-slide-in body {
+  :root.page-slide-in :is(#main, .site-footer) {
     animation: page-slide-in 280ms cubic-bezier(.22, .7, .25, 1) both;
   }
 }
