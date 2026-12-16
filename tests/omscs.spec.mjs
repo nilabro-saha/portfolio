@@ -21,7 +21,7 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await expect(page).toHaveURL(/\/omscs\/$/);
   await expect(omscs).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(degreeTitle);
-  await expect(page.locator('.omscs-intro .lede')).toHaveText('Computational Perception and Robotics');
+  await expect(page.locator('.omscs-intro .eyebrow:has(+ h1)')).toHaveText('Specialization in Computational Perception and Robotics');
   await expect(page).toHaveTitle(`${degreeTitle} | Nilabro Saha`);
   await page.goto('/omscs/#cs-7638');
   await expect(page.getByRole('heading', { name: 'Robotics: AI Techniques' })).toBeInViewport();
