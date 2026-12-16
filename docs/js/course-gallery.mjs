@@ -19,6 +19,7 @@ for (const gallery of document.querySelectorAll('[data-course-gallery]')) {
   function setPlaying(item, playing) {
     if (!item?.preview || item.playing === playing) return;
     item.playing = playing;
+    if (playing) item.preview.loading = 'eager';
     item.preview.src = playing ? item.preview.dataset.animation : item.poster;
     item.toggle.textContent = playing ? 'Show still' : 'Play animation';
   }

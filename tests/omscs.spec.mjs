@@ -99,24 +99,45 @@ for (const width of [320, 390, 768, 1280]) {
   });
 }
 
+test('preloads matching GIFs from either portfolio page', async ({ page }) => {
+  for (const path of ['/', '/omscs/']) {
+    await page.goto(path);
+    const preloads = page.locator('link[rel="preload"][as="image"][href*="-replay.gif"]');
+    await expect(preloads).toHaveCount(6);
+    const preloadUrls = await preloads.evaluateAll(links => links.map(link => link.href).sort());
+    if (path === '/omscs/') {
+      const previewUrls = await page.locator('[data-animation]').evaluateAll(
+        images => images.map(image => new URL(image.dataset.animation, location.href).href).sort(),
+      );
+      expect(preloadUrls).toEqual(previewUrls);
+    }
+    await expect.poll(() => page.evaluate(() => {
+      const gifs = performance.getEntriesByType('resource').map(entry => entry.name)
+        .filter(url => new URL(url).pathname.endsWith('-replay.gif'));
+      return new Set(gifs).size;
+    })).toBe(6);
+  }
+});
+
 test('arrow navigation shows stills until a thumbnail is activated', async ({ page }) => {
   await page.goto('/omscs/');
   const gallery = page.locator('.course-gallery');
   const activeImage = gallery.getByRole('tabpanel').getByRole('img');
-  await expect(activeImage).toHaveAttribute('src', /hop-scotch-replay\.gif$/);
+  await expect(activeImage).toHaveAttribute('src', /hop-scotch-replay\.gif\?/);
+  await expect(activeImage).toHaveAttribute('loading', 'eager');
   await gallery.getByRole('tab', { name: 'Hop Scotch', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(gallery.getByRole('tab', { selected: true })).toBeFocused();
   await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Solar System');
   await expect(activeImage).toHaveAttribute('src', /solar-system\.webp/);
   await page.keyboard.press('Enter');
-  await expect(activeImage).toHaveAttribute('src', /solar-system-replay\.gif$/);
+  await expect(activeImage).toHaveAttribute('src', /solar-system-replay\.gif\?/);
   await page.keyboard.press('End');
   await expect(gallery.getByRole('tabpanel')).toHaveAccessibleName('Indiana Drones SLAM');
   await expect(gallery.locator('#solar-system img')).toHaveAttribute('src', /solar-system\.webp/);
   await expect(activeImage).toHaveAttribute('src', /indiana-drones-slam\.webp/);
   await page.keyboard.press('Space');
-  await expect(activeImage).toHaveAttribute('src', /indiana-drones-slam-replay\.gif$/);
+  await expect(activeImage).toHaveAttribute('src', /indiana-drones-slam-replay\.gif\?/);
   await page.keyboard.press('Home');
   await expect(activeImage).toHaveAttribute('src', /hop-scotch\.webp$/);
 });
@@ -126,10 +147,11 @@ test('reduced motion loads a still and allows the viewer to start and stop anima
   await page.goto('/omscs/#solar-system');
   const panel = page.getByRole('tabpanel');
   await expect(panel).toHaveAccessibleName('Solar System');
+  await expect(page.locator('link[rel="preload"][href*="-replay.gif"]')).toHaveCount(0);
   const image = panel.getByRole('img');
   await expect(image).toHaveAttribute('src', /solar-system\.webp/);
   await panel.getByRole('button', { name: 'Play animation' }).click();
-  await expect(image).toHaveAttribute('src', /solar-system-replay\.gif$/);
+  await expect(image).toHaveAttribute('src', /solar-system-replay\.gif\?/);
   await panel.getByRole('button', { name: 'Show still' }).click();
   await expect(image).toHaveAttribute('src', /solar-system\.webp/);
 });
@@ -169,7 +191,7 @@ test('GIFs load, MP4s download, and the smoothing image opens under a repository
       return { source: image.currentSrc, width: image.naturalWidth, height: image.naturalHeight };
     });
     expect(media.source).toContain('/portfolio-preview/assets/cs7638/');
-    expect(media.source).toMatch(/-replay\.gif$/);
+    expect(new URL(media.source).pathname).toMatch(/-replay\.gif$/);
     expect(media.width).toBeGreaterThanOrEqual(800);
     expect(media.width / media.height).toBeCloseTo(1.44);
 
@@ -202,7 +224,8 @@ test('GIFs load, MP4s download, and the smoothing image opens under a repository
     await gallery.locator(`a[href="#${panelId}"]`).click();
     const replay = panel.getByRole('link', { name: /^Download MP4/ });
     const [download] = await Promise.all([page.waitForEvent('download'), replay.click()]);
-    const expectedFilename = (await preview.getAttribute('data-animation')).split('/').at(-1).replace('.gif', '.mp4');
+    const animationUrl = new URL(await preview.getAttribute('data-animation'), page.url());
+    const expectedFilename = animationUrl.pathname.split('/').at(-1).replace('.gif', '.mp4');
     expect(download.suggestedFilename()).toBe(expectedFilename);
     expect(await download.failure()).toBeNull();
   }

@@ -16,8 +16,8 @@
   <script src="../js/page-transitions.js?v=3"></script>
   <link href="../css/components.css?v=four-highlights-9" rel="stylesheet"/>
   <link href="../css/omscs.css?v=gif-gallery" rel="stylesheet"/>
-  <script src="../js/main.mjs" type="module"></script>
-  <script src="../js/course-gallery.mjs?v=gif-gallery" type="module"></script>
+  <script src="../js/main.mjs?v=preload-gifs" type="module"></script>
+  <script src="../js/course-gallery.mjs?v=eager-gifs" type="module"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -91,7 +91,7 @@
 
         <article aria-labelledby="hop-scotch-title" class="gallery-panel" id="hop-scotch">
           <img alt="Spacecraft jumping between moving asteroids toward the exit" class="course-image" src="../assets/cs7638/hop-scotch.webp"
-               data-animation="../assets/cs7638/hop-scotch-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/hop-scotch-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="hop-scotch-title">Hop Scotch</h3>
             <p>I used a Kalman filter to predict asteroid motion from noisy observations. The spacecraft uses those forecasts to make 53 jumps and reach the exit.</p>
@@ -104,7 +104,7 @@
 
         <article aria-labelledby="solar-system-title" class="gallery-panel" id="solar-system">
           <img alt="Satellite position guesses converge as SOS signals reach the outermost planet" class="course-image" src="../assets/cs7638/solar-system.webp?v=six-planet-cluster"
-               data-animation="../assets/cs7638/solar-system-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/solar-system-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="solar-system-title">Solar System</h3>
             <p>My particle filter tracks a satellite using noisy illumination readings from six planets that start clustered in the sky. The white dots show possible positions. They converge near the satellite as ten SOS messages reach the outermost planet.</p>
@@ -117,7 +117,7 @@
 
         <article aria-labelledby="path-search-title" class="gallery-panel" id="path-search">
           <img alt="Robot navigating connected aisles to collect and deliver crates" class="course-image" src="../assets/cs7638/warehouse-path-search.webp?v=branching-warehouse"
-               data-animation="../assets/cs7638/warehouse-path-search-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/warehouse-path-search-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="path-search-title">Warehouse Path Search</h3>
             <p>My A* planner chooses among connected aisles in a custom warehouse, where the shelves can be reached from several directions. The robot collects five crates from different parts of the floor and delivers them in order.</p>
@@ -140,7 +140,7 @@
 
         <article aria-labelledby="pid-title" class="gallery-panel" id="drone-pid">
           <img alt="Drone following its flight path alongside a plot of target and actual horizontal positions" class="course-image" src="../assets/cs7638/drone-pid-control.webp?v=outbound-and-return"
-               data-animation="../assets/cs7638/drone-pid-control-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/drone-pid-control-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="pid-title">Drone PID Control</h3>
             <p>My thrust and roll PID controllers guide a custom flight with a 20 m climb and a 24 m outbound leg. The drone descends to 10 m, reverses direction, and lands. The plot compares commanded and actual horizontal positions.</p>
@@ -153,7 +153,7 @@
 
         <article aria-labelledby="warehouse-policy-title" class="gallery-panel" id="warehouse-policy">
           <img alt="Robot picking up and delivering a crate across a warehouse with uneven floor costs" class="course-image" src="../assets/cs7638/stochastic-warehouse-policy.webp"
-               data-animation="../assets/cs7638/stochastic-warehouse-policy-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/stochastic-warehouse-policy-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="warehouse-policy-title">Stochastic Warehouse Policy</h3>
             <p>I used value iteration to compute separate pickup and delivery policies for uneven floor costs. In this case, each move has an 80% chance of going in the intended direction.</p>
@@ -166,7 +166,7 @@
 
         <article aria-labelledby="slam-title" class="gallery-panel" id="indiana-drones">
           <img alt="Drone mapping trees as it detours around a cluster and retrieves the treasure" class="course-image" src="../assets/cs7638/indiana-drones-slam.webp?v=forest-detour"
-               data-animation="../assets/cs7638/indiana-drones-slam-replay.gif" width="1440" height="1000" loading="lazy" decoding="async"/>
+               data-animation="../assets/cs7638/indiana-drones-slam-replay.gif?v=trimmed" width="1440" height="1000" loading="lazy" decoding="async"/>
           <div class="gallery-caption">
             <h3 id="slam-title">Indiana Drones SLAM</h3>
             <p>My SLAM implementation estimates drone and tree positions from noisy range and bearing measurements. In this custom 26-tree forest, the drone detours around the central cluster and retrieves the treasure in 13 moves without a collision.</p>
