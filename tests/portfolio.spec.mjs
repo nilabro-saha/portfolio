@@ -202,7 +202,7 @@ test('without JavaScript all content and native navigation remain available', as
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('.section-menu a[href="#academic-work"]')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'GATech - OMSCS' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'M.S. in Computer Science at Georgia Tech' })).toBeVisible();
   await page.locator('.menu-toggle').click();
   await page.locator('.section-menu a[href="#academic-work"]').click();
   await expect(page).toHaveURL(/#academic-work$/);

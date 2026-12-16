@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+const degreeTitle = 'M.S. in Computer Science at Georgia Tech';
+
 test('the desktop menu opens by keyboard, dismisses outside, and links between pages', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -14,10 +16,12 @@ test('the desktop menu opens by keyboard, dismisses outside, and links between p
   await intro.getByRole('heading', { level: 1 }).click();
   await expect(page.locator('.section-menu')).toBeHidden();
 
-  const omscs = page.getByRole('link', { name: 'GATech - OMSCS' });
+  const omscs = page.getByRole('link', { name: degreeTitle });
   await omscs.click();
   await expect(page).toHaveURL(/\/omscs\/$/);
   await expect(omscs).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(degreeTitle);
+  await expect(page).toHaveTitle(`${degreeTitle} | Nilabro Saha`);
   await page.goto('/omscs/#cs-7638');
   await expect(page.getByRole('heading', { name: 'Robotics: AI Techniques' })).toBeInViewport();
   await toggle.click();
@@ -41,7 +45,7 @@ for (const width of [320, 390, 768, 1280]) {
   test(`the course gallery and header fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/omscs/');
-    await expect(page.getByRole('link', { name: 'GATech - OMSCS' })).toBeInViewport();
+    await expect(page.getByRole('link', { name: degreeTitle })).toBeInViewport({ ratio: 1 });
     const gallery = page.locator('#cs-7638 .course-gallery');
     const tabs = gallery.getByRole('tab');
     expect(await tabs.evaluateAll(items => items.map(item => item.getAttribute('aria-label') || item.textContent.trim()))).toEqual([
@@ -99,7 +103,7 @@ test('all replays play and the smoothing image opens under a repository path', a
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/portfolio-preview/');
-  await page.getByRole('link', { name: 'GATech - OMSCS' }).click();
+  await page.getByRole('link', { name: degreeTitle }).click();
   await expect(page).toHaveURL(/\/portfolio-preview\/omscs\/$/);
 
   const gallery = page.locator('#cs-7638 .course-gallery');

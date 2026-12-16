@@ -1,5 +1,5 @@
 .omscs-intro { padding-block: 34px 28px; }
-.omscs-intro h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); }
+.omscs-intro h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); text-wrap: balance; }
 .course-section { padding-top: 28px; }
 .course-section .section-heading { margin-bottom: 18px; }
 .course-gallery { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
